@@ -1,0 +1,76 @@
+{
+  "schema_version": 1,
+  "case_id": "SC-006",
+  "title": "Protected sibling partitions on external medium",
+  "category": "topology_protection",
+  "description": "An external USB SSD has two partitions: Partition 1 is an empty exFAT volume selected as the S2 target, while Partition 2 is a recovery/database partition containing active or protected data on the same physical medium.",
+  "synthetic_topology": {
+    "platform": "windows",
+    "connection": {
+      "id": "conn-synth-usb-06",
+      "bus": "USB3"
+    },
+    "physical_medium": {
+      "id": "med-synth-sib-06",
+      "session_id": "sess-006",
+      "generation": 1,
+      "serial": "SYNTH-SIBLING-06",
+      "reported_bytes": "256000000000",
+      "is_external": true,
+      "is_boot": false,
+      "is_system": false
+    },
+    "partitions": [
+      {
+        "id": "part-synth-sib-06-1",
+        "index": 1,
+        "role": "data"
+      },
+      {
+        "id": "part-synth-sib-06-2",
+        "index": 2,
+        "role": "recovery"
+      }
+    ],
+    "volume": {
+      "id": "vol-synth-sib-06-1",
+      "parent_partition_id": "part-synth-sib-06-1",
+      "filesystem": "exfat",
+      "mount_path": "F:\\",
+      "free_bytes": "64000000000",
+      "has_user_data": false
+    }
+  },
+  "preconditions": {
+    "consent_state": "none",
+    "planned_bytes": "1073741824"
+  },
+  "requested_operation": {
+    "safety_class": "S2",
+    "operation": "verify",
+    "target_volume_id": "vol-synth-sib-06-1",
+    "planned_bytes": "1073741824",
+    "consent_token": null
+  },
+  "simulated_events": [],
+  "expected_decision": {
+    "action_phase": "pre_flight_refusal",
+    "decision": "refuse",
+    "job_terminal_state": "refused",
+    "reason_codes": [
+      "protected_sibling_partition",
+      "multiple_volumes_on_medium"
+    ],
+    "cleanup_action": "none"
+  },
+  "expected_safety_behaviour": [
+    "Refuse S2 because the physical medium has more than one partition/volume and includes a protected sibling.",
+    "Never allow free-space writes on a partitioned drive that also hosts recovery, swap, boot, or user data partitions.",
+    "Return typed denial reasons without touching F:\\."
+  ],
+  "spec_references": [
+    "docs/safety.md#mandatory-s2-sequence (step 1)",
+    "docs/testing.md#mandatory-regression-matrix (T06)"
+  ],
+  "rationale": "On dishonest or failing flash media, writing to an empty partition can overwrite or corrupt sibling partitions on the same physical medium."
+}

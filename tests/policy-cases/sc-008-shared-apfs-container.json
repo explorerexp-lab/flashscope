@@ -1,0 +1,85 @@
+{
+  "schema_version": 1,
+  "case_id": "SC-008",
+  "title": "Shared APFS container with multiple volumes",
+  "category": "topology_protection",
+  "description": "A macOS external USB-C SSD contains an APFS container with two volumes sharing the same allocation pool: an empty target volume 'SynthTest' and a sibling volume 'SynthArchive' holding user backups.",
+  "synthetic_topology": {
+    "platform": "macos",
+    "connection": {
+      "id": "conn-synth-usbc-08",
+      "bus": "USB3"
+    },
+    "physical_medium": {
+      "id": "med-synth-apfs-08",
+      "session_id": "sess-008",
+      "generation": 1,
+      "serial": "SYNTH-APFS-08",
+      "reported_bytes": "500000000000",
+      "is_external": true,
+      "is_boot": false,
+      "is_system": false
+    },
+    "partition": {
+      "id": "part-synth-apfs-08-2",
+      "index": 2,
+      "role": "apfs_container"
+    },
+    "container_or_mapping": {
+      "id": "apfs-synth-container-08",
+      "kind": "apfs_container",
+      "shared_allocation_pool": true,
+      "member_volume_ids": ["vol-synth-apfs-test", "vol-synth-apfs-archive"]
+    },
+    "volumes": [
+      {
+        "id": "vol-synth-apfs-test",
+        "filesystem": "apfs",
+        "mount_path": "/Volumes/SynthTest",
+        "free_bytes": "200000000000",
+        "has_user_data": false
+      },
+      {
+        "id": "vol-synth-apfs-archive",
+        "filesystem": "apfs",
+        "mount_path": "/Volumes/SynthArchive",
+        "free_bytes": "200000000000",
+        "has_user_data": true
+      }
+    ]
+  },
+  "preconditions": {
+    "consent_state": "none",
+    "planned_bytes": "4294967296"
+  },
+  "requested_operation": {
+    "safety_class": "S2",
+    "operation": "verify",
+    "target_volume_id": "vol-synth-apfs-test",
+    "planned_bytes": "4294967296",
+    "consent_token": null
+  },
+  "simulated_events": [],
+  "expected_decision": {
+    "action_phase": "pre_flight_refusal",
+    "decision": "refuse",
+    "job_terminal_state": "refused",
+    "reason_codes": [
+      "shared_allocation_pool",
+      "multiple_volumes_on_medium"
+    ],
+    "cleanup_action": "none"
+  },
+  "expected_safety_behaviour": [
+    "Refuse S2 because APFS volumes in the same container share physical space allocation.",
+    "Do not treat an empty APFS volume in a multi-volume container as isolated disposable media.",
+    "Permit S0/S1 read-only inspection if supported."
+  ],
+  "spec_references": [
+    "docs/safety.md#mandatory-s2-sequence (step 1)",
+    "docs/methods.md#v01-available-space-verification (step 1)",
+    "docs/architecture.md#platform-work-packages (macOS)",
+    "docs/backlog.md#fs-005-safety-policy-simulator"
+  ],
+  "rationale": "Writing to one APFS volume in a shared container consumes space from the shared pool, can starve sibling volumes or snapshots, and violates the single-volume disposable target rule."
+}

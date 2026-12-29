@@ -1,0 +1,57 @@
+{
+  "schema_version": 1,
+  "case_id": "SC-007",
+  "title": "Unknown storage topology edge",
+  "category": "topology_protection",
+  "description": "A mounted volume is discovered, but its backing container or physical parent cannot be resolved through OS inventory APIs, leaving an unknown edge in the topology graph.",
+  "synthetic_topology": {
+    "platform": "linux",
+    "connection": null,
+    "physical_medium": null,
+    "container_or_mapping": {
+      "id": "map-synth-unknown-07",
+      "kind": "unknown",
+      "backing_resolved": false
+    },
+    "volume": {
+      "id": "vol-synth-unknown-07",
+      "filesystem": "ext4",
+      "mount_path": "/mnt/synth-unknown",
+      "free_bytes": "32000000000",
+      "has_user_data": false
+    }
+  },
+  "preconditions": {
+    "consent_state": "none",
+    "planned_bytes": "1073741824"
+  },
+  "requested_operation": {
+    "safety_class": "S2",
+    "operation": "verify",
+    "target_volume_id": "vol-synth-unknown-07",
+    "planned_bytes": "1073741824",
+    "consent_token": null
+  },
+  "simulated_events": [],
+  "expected_decision": {
+    "action_phase": "pre_flight_refusal",
+    "decision": "refuse",
+    "job_terminal_state": "refused",
+    "reason_codes": [
+      "unknown_storage_topology",
+      "unresolved_physical_parent"
+    ],
+    "cleanup_action": "none"
+  },
+  "expected_safety_behaviour": [
+    "Refuse S2 because an unknown backing edge blocks all S2 operations.",
+    "Allow display of the incomplete mapping for diagnostic visibility only.",
+    "Do not guess or infer physical parent identity from mount path or device name."
+  ],
+  "spec_references": [
+    "docs/safety.md#mandatory-s2-sequence (step 1)",
+    "docs/architecture.md#inventory-graph",
+    "docs/testing.md#mandatory-regression-matrix (T06)"
+  ],
+  "rationale": "If FlashScope cannot prove the volume resolves to a single external disposable physical medium, it must fail closed to prevent accidental writes to virtual, network, or internal backing storage."
+}

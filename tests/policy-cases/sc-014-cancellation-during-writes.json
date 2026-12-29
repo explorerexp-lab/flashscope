@@ -1,0 +1,105 @@
+{
+  "schema_version": 1,
+  "case_id": "SC-014",
+  "title": "Operator cancellation during writes after mismatch detected",
+  "category": "lifecycle_and_recovery",
+  "description": "During an active S2 verification, 1 byte of data mismatch is detected, and shortly thereafter the operator cancels the running job.",
+  "synthetic_topology": {
+    "platform": "windows",
+    "connection": {
+      "id": "conn-synth-usb-14",
+      "bus": "USB3"
+    },
+    "physical_medium": {
+      "id": "med-synth-usb-14",
+      "session_id": "sess-014",
+      "generation": 1,
+      "serial": "SYNTH-CANCEL-14",
+      "reported_bytes": "64000000000",
+      "is_external": true,
+      "is_boot": false,
+      "is_system": false
+    },
+    "partition": {
+      "id": "part-synth-usb-14-1",
+      "index": 1,
+      "role": "data"
+    },
+    "container_or_mapping": null,
+    "volume": {
+      "id": "vol-synth-usb-14",
+      "volume_guid": "\\\\?\\Volume{00000000-0000-0000-0000-000000000014}\\",
+      "filesystem": "exfat",
+      "mount_path": "H:\\",
+      "free_bytes": "63900000000",
+      "has_user_data": false
+    }
+  },
+  "preconditions": {
+    "consent_state": "valid",
+    "consent_age_seconds": 2,
+    "consent_generation": 1,
+    "active_leases": ["phys:med-synth-usb-14"],
+    "planned_bytes": "1073741824",
+    "required_reserve_bytes": "3195000000"
+  },
+  "requested_operation": {
+    "safety_class": "S2",
+    "operation": "verify",
+    "target_volume_id": "vol-synth-usb-14",
+    "planned_bytes": "1073741824",
+    "consent_token": "consent-synth-014"
+  },
+  "simulated_events": [
+    {
+      "sequence": 1,
+      "elapsed_ms": 0,
+      "kind": "job_started",
+      "details": {
+        "session_id": "sess-014",
+        "generation": 1
+      }
+    },
+    {
+      "sequence": 2,
+      "elapsed_ms": 1500,
+      "kind": "verify_progress",
+      "details": {
+        "verified_bytes": "4095",
+        "mismatch_bytes": "1",
+        "finding": "data_mismatch",
+        "owned_files": ["0001.h2w"]
+      }
+    },
+    {
+      "sequence": 3,
+      "elapsed_ms": 1800,
+      "kind": "cancel_requested",
+      "details": {
+        "initiator": "operator"
+      }
+    }
+  ],
+  "expected_decision": {
+    "action_phase": "active_stop",
+    "decision": "stop_and_drain",
+    "job_terminal_state": "cancelled",
+    "reason_codes": [
+      "operator_cancelled",
+      "data_mismatch_detected"
+    ],
+    "cleanup_action": "delete_recorded_owned_only"
+  },
+  "expected_safety_behaviour": [
+    "Stop issuing new writes/reads and transition to draining until OS handles finish.",
+    "Preserve the detected data_mismatch finding and mismatch_bytes=1; final verdict must be unsafe, never incomplete.",
+    "Clean up only recorded, unchanged owned files (0001.h2w) after verifying H:\\ still maps to sess-014 generation 1.",
+    "Release physical lease only after drain and cleanup complete."
+  ],
+  "spec_references": [
+    "docs/safety.md#mandatory-s2-sequence (steps 7, 8)",
+    "docs/contracts.md#reduction-rules-for-v1-summary (rule 3)",
+    "docs/testing.md#mandatory-regression-matrix (T02)"
+  ],
+  "rationale": "Cancellation must stop I/O safely without erasing evidence of corruption already observed; a cancelled run with confirmed mismatch must remain unsafe."
+}

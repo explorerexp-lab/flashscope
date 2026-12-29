@@ -1,0 +1,101 @@
+{
+  "schema_version": 1,
+  "case_id": "SC-002",
+  "title": "Duplicate serial numbers across attached devices",
+  "category": "identity_and_hotplug",
+  "description": "Two distinct external USB flash drives sharing an identical factory/cloned serial number are attached simultaneously. One holds user data and the other is empty. An S2 operation is requested without unambiguous OS handle/session binding, and history linking is evaluated.",
+  "synthetic_topology": {
+    "platform": "linux",
+    "devices": [
+      {
+        "connection": {
+          "id": "conn-synth-usb-1",
+          "bus": "USB3"
+        },
+        "physical_medium": {
+          "id": "med-synth-dup-1",
+          "session_id": "sess-002-1",
+          "generation": 1,
+          "serial": "SYNTH-DUP-00000001",
+          "model": "SynthGeneric Flash",
+          "reported_bytes": "64000000000",
+          "is_external": true,
+          "is_boot": false,
+          "is_system": false
+        },
+        "volume": {
+          "id": "vol-synth-dup-1",
+          "filesystem": "exfat",
+          "mount_path": "/mnt/synth-usb-1",
+          "free_bytes": "63900000000",
+          "has_user_data": false
+        }
+      },
+      {
+        "connection": {
+          "id": "conn-synth-usb-2",
+          "bus": "USB3"
+        },
+        "physical_medium": {
+          "id": "med-synth-dup-2",
+          "session_id": "sess-002-2",
+          "generation": 1,
+          "serial": "SYNTH-DUP-00000001",
+          "model": "SynthGeneric Flash",
+          "reported_bytes": "64000000000",
+          "is_external": true,
+          "is_boot": false,
+          "is_system": false
+        },
+        "volume": {
+          "id": "vol-synth-dup-2",
+          "filesystem": "exfat",
+          "mount_path": "/mnt/synth-usb-2",
+          "free_bytes": "12000000000",
+          "has_user_data": true
+        }
+      }
+    ]
+  },
+  "preconditions": {
+    "consent_state": "none",
+    "prior_history": {
+      "history_id": "hist-synth-dup",
+      "recorded_serial": "SYNTH-DUP-00000001",
+      "recorded_model": "SynthGeneric Flash"
+    },
+    "planned_bytes": "4294967296"
+  },
+  "requested_operation": {
+    "safety_class": "S2",
+    "operation": "verify",
+    "target_identifier_type": "serial",
+    "target_identifier_value": "SYNTH-DUP-00000001",
+    "planned_bytes": "4294967296",
+    "consent_token": null
+  },
+  "simulated_events": [],
+  "expected_decision": {
+    "action_phase": "pre_flight_refusal",
+    "decision": "refuse",
+    "job_terminal_state": "refused",
+    "reason_codes": [
+      "ambiguous_device_identity",
+      "duplicate_serial_number",
+      "missing_explicit_consent"
+    ],
+    "cleanup_action": "none"
+  },
+  "expected_safety_behaviour": [
+    "Refuse S2 execution because serial-based target selection is ambiguous.",
+    "Do not automatically merge med-synth-dup-1 and med-synth-dup-2 into hist-synth-dup.",
+    "Keep each attachment isolated under its own opaque session_id (sess-002-1, sess-002-2).",
+    "Offer S0/S1 read-only inspection and require explicit user resolution for history linking."
+  ],
+  "spec_references": [
+    "docs/product.md#v1-requirements (P06)",
+    "docs/architecture.md#inventory-graph",
+    "docs/testing.md#mandatory-regression-matrix (T05)"
+  ],
+  "rationale": "Low-cost USB bridges and flash drives frequently share hardcoded or zeroed serial numbers. Treating a serial number as a unique physical key risks writing to the wrong drive or corrupting longitudinal history."
+}

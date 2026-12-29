@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "case_id": "SC-011",
+  "title": "Encrypted storage mapping (dm-crypt / LUKS)",
+  "category": "topology_protection",
+  "description": "An external USB SSD has a single partition mapped through Linux dm-crypt/LUKS. The unlocked ext4 volume is empty and mounted, and the user requests an S2 write verification.",
+  "synthetic_topology": {
+    "platform": "linux",
+    "connection": {
+      "id": "conn-synth-usb-11",
+      "bus": "USB3"
+    },
+    "physical_medium": {
+      "id": "med-synth-luks-11",
+      "session_id": "sess-011",
+      "generation": 1,
+      "serial": "SYNTH-LUKS-11",
+      "reported_bytes": "256000000000",
+      "is_external": true,
+      "is_boot": false,
+      "is_system": false
+    },
+    "partition": {
+      "id": "part-synth-luks-11-1",
+      "index": 1,
+      "role": "luks_container"
+    },
+    "container_or_mapping": {
+      "id": "map-synth-dmcrypt-11",
+      "kind": "dm_crypt",
+      "is_encrypted": true
+    },
+    "volume": {
+      "id": "vol-synth-luks-11",
+      "filesystem": "ext4",
+      "mount_path": "/mnt/synth-unlocked",
+      "free_bytes": "255000000000",
+      "has_user_data": false
+    }
+  },
+  "preconditions": {
+    "consent_state": "none",
+    "planned_bytes": "4294967296"
+  },
+  "requested_operation": {
+    "safety_class": "S2",
+    "operation": "verify",
+    "target_volume_id": "vol-synth-luks-11",
+    "planned_bytes": "4294967296",
+    "consent_token": null
+  },
+  "simulated_events": [],
+  "expected_decision": {
+    "action_phase": "pre_flight_refusal",
+    "decision": "refuse",
+    "job_terminal_state": "refused",
+    "reason_codes": [
+      "encrypted_mapping_inspection_only"
+    ],
+    "cleanup_action": "none"
+  },
+  "expected_safety_behaviour": [
+    "Refuse S2 operations on encrypted mappings (dm-crypt, FileVault, BitLocker) in v1.",
+    "Allow S0/S1 read-only inspection when the mapping is understood.",
+    "Record explicit reason encrypted_mapping_inspection_only."
+  ],
+  "spec_references": [
+    "docs/product.md#scope-boundary",
+    "docs/architecture.md#platform-work-packages",
+    "docs/safety.md#mandatory-s2-sequence (step 1)"
+  ],
+  "rationale": "Encrypted mappings are explicitly restricted to inspection-only in v1; encryption layers alter throughput, space accounting, and failure semantics."
+}

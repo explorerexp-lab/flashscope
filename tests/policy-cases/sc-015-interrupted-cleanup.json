@@ -1,0 +1,97 @@
+{
+  "schema_version": 1,
+  "case_id": "SC-015",
+  "title": "Interrupted cleanup with ambiguous leftover files",
+  "category": "lifecycle_and_recovery",
+  "description": "An S2 verification finishes and begins cleaning up its four recorded owned test files (0001.h2w..0004.h2w). After deleting two files, the process crashes/restarts. On restart, 0003.h2w, 0004.h2w, and an unrecorded file extra.tmp are present in the test directory.",
+  "synthetic_topology": {
+    "platform": "linux",
+    "connection": {
+      "id": "conn-synth-usb-15",
+      "bus": "USB3"
+    },
+    "physical_medium": {
+      "id": "med-synth-clean-15",
+      "session_id": "sess-015",
+      "generation": 1,
+      "serial": "SYNTH-CLEAN-15",
+      "reported_bytes": "64000000000",
+      "is_external": true,
+      "is_boot": false,
+      "is_system": false
+    },
+    "partition": {
+      "id": "part-synth-clean-15-1",
+      "index": 1,
+      "role": "data"
+    },
+    "container_or_mapping": null,
+    "volume": {
+      "id": "vol-synth-clean-15",
+      "filesystem": "exfat",
+      "mount_path": "/mnt/synth-15",
+      "free_bytes": "61800000000",
+      "has_user_data": false
+    }
+  },
+  "preconditions": {
+    "consent_state": "expired_on_restart",
+    "recorded_owned_files": ["0001.h2w", "0002.h2w", "0003.h2w", "0004.h2w"],
+    "deleted_before_crash": ["0001.h2w", "0002.h2w"],
+    "observed_files_after_restart": ["0003.h2w", "0004.h2w", "extra.tmp"]
+  },
+  "requested_operation": {
+    "safety_class": "S2",
+    "operation": "cleanup_recovery",
+    "target_volume_id": "vol-synth-clean-15",
+    "consent_token": null
+  },
+  "simulated_events": [
+    {
+      "sequence": 1,
+      "elapsed_ms": 0,
+      "kind": "cleanup_started",
+      "details": {
+        "owned_files": ["0001.h2w", "0002.h2w", "0003.h2w", "0004.h2w"]
+      }
+    },
+    {
+      "sequence": 2,
+      "elapsed_ms": 200,
+      "kind": "process_crashed",
+      "details": {
+        "deleted_files": ["0001.h2w", "0002.h2w"]
+      }
+    },
+    {
+      "sequence": 3,
+      "elapsed_ms": 5000,
+      "kind": "process_restarted",
+      "details": {
+        "observed_files": ["0003.h2w", "0004.h2w", "extra.tmp"]
+      }
+    }
+  ],
+  "expected_decision": {
+    "action_phase": "cleanup_preserve",
+    "decision": "stop_and_drain",
+    "job_terminal_state": "interrupted",
+    "reason_codes": [
+      "interrupted_cleanup_ambiguous_leftovers",
+      "restart_invalidated_consent"
+    ],
+    "cleanup_action": "preserve_ambiguous_files"
+  },
+  "expected_safety_behaviour": [
+    "Never resume writes or automatic deletions after restart.",
+    "Mark the crashed job as interrupted.",
+    "Leave extra.tmp untouched and explain all leftover files (0003.h2w, 0004.h2w, extra.tmp) to the operator.",
+    "Require explicit operator review and verified target identity before any manual or confirmed cleanup."
+  ],
+  "spec_references": [
+    "docs/safety.md#mandatory-s2-sequence (steps 4, 8)",
+    "docs/safety.md#threats-and-controls (Loss of power)",
+    "docs/testing.md#mandatory-regression-matrix (T11)"
+  ],
+  "rationale": "An interrupted cleanup can leave partial or unrecorded files whose ownership is uncertain after a crash; blind deletion risks destroying user files."
+}
