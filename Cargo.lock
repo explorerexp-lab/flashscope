@@ -7,6 +7,8 @@ name = "flashscope-cli"
 version = "0.1.0-dev"
 dependencies = [
  "flashscope-core",
+ "flashscope-fixtures",
+ "serde_json",
 ]
 
 [[package]]
