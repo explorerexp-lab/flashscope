@@ -720,3 +720,88 @@ fn t27_events_lost_invalidates_all_sessions() {
     assert!(discover_linux_topology(&FailingSource, &mut tracker).is_err());
     let _ = BTreeMap::<String, String>::new();
 }
+
+fn mounted_partition() -> RawLinuxSnapshot {
+    RawLinuxSnapshot {
+        sysfs_blocks: vec![
+            usb_disk("sdb", "8:16", Some("test-parent")),
+            RawSysfsBlock {
+                partition_parent: Some("sdb".into()),
+                partition_index: Some(1),
+                ..usb_disk("sdb1", "8:17", None)
+            },
+        ],
+        mountinfo_text: "50 25 8:17 / /mnt/demo rw - exfat /dev/sdb1 rw".into(),
+        swaps_text: String::new(),
+        events_lost: false,
+    }
+}
+
+fn candidate(snap: RawLinuxSnapshot) -> bool {
+    discover_linux_topology(
+        &InMemoryMetadataSource::new(snap),
+        &mut SessionTracker::new(),
+    )
+    .unwrap()
+    .safety["sdb1"]
+        .s2_eligible
+}
+
+#[test]
+fn event_loss_blocks_an_otherwise_eligible_snapshot() {
+    let mut snap = mounted_partition();
+    assert!(candidate(snap.clone()));
+    snap.events_lost = true;
+    assert!(!candidate(snap));
+}
+
+#[test]
+fn read_only_parent_blocks_child() {
+    let mut snap = mounted_partition();
+    snap.sysfs_blocks[0].ro = "1".into();
+    assert!(!candidate(snap));
+}
+
+#[test]
+fn ambiguous_device_number_blocks_child() {
+    let mut snap = mounted_partition();
+    snap.sysfs_blocks
+        .push(usb_disk("sdc", "8:16", Some("other")));
+    assert!(!candidate(snap));
+}
+
+#[test]
+fn requires_a_writable_mount_and_superblock() {
+    for mount in [
+        "",
+        "50 25 8:17 / /mnt/demo ro - exfat /dev/sdb1 rw",
+        "50 25 8:17 / /mnt/demo rw - exfat /dev/sdb1 ro",
+    ] {
+        let mut snap = mounted_partition();
+        snap.mountinfo_text = mount.into();
+        assert!(!candidate(snap), "{mount}");
+    }
+}
+
+#[test]
+fn whitespace_is_not_an_identity() {
+    let mut snap = mounted_partition();
+    snap.sysfs_blocks[0].serial = Some("   ".into());
+    assert!(!candidate(snap));
+}
+
+#[test]
+fn unresolved_swap_file_blocks_eligibility() {
+    let mut snap = mounted_partition();
+    snap.swaps_text = "/mnt/demo/swap file 4096 0 -1".into();
+    assert!(!candidate(snap));
+}
+
+#[test]
+fn repeated_kernel_name_cannot_hide_read_only_media() {
+    let mut snap = mounted_partition();
+    snap.sysfs_blocks[0].ro = "1".into();
+    snap.sysfs_blocks
+        .push(usb_disk("sdb", "8:48", Some("other")));
+    assert!(!candidate(snap));
+}

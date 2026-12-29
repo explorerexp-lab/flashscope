@@ -58,6 +58,7 @@ pub struct MountEntry {
     pub mount_point: String,
     pub fs_type: String,
     pub mount_source: String,
+    pub writable: bool,
 }
 
 /// Parsed `/proc/swaps` entry.
@@ -211,7 +212,11 @@ pub fn parse_mountinfo(text: &str) -> Result<Vec<MountEntry>, ParseError> {
         let fs_type = tokens[sep + 1].to_string();
         let mount_source = unescape_mount_field(tokens[sep + 2]);
 
+        let writable = |field: &str| {
+            field.split(',').any(|v| v == "rw") && !field.split(',').any(|v| v == "ro")
+        };
         entries.push(MountEntry {
+            writable: writable(tokens[5]) && writable(tokens[sep + 3]),
             mount_id,
             parent_id,
             dev,

@@ -1,7 +1,7 @@
 //! Linux safety observations derived from `LinuxTopology`.
 //! Reports observational flags only; final policy decisions stay in `flashscope_core::policy`.
 
-use crate::topology::{BusKind, DeviceKind, LinuxTopology};
+use crate::topology::{BusKind, DeviceKind, LinuxTopology, TopologyAnomaly};
 use std::collections::{BTreeMap, BTreeSet};
 
 /// Observational safety flags for a Linux block node.
@@ -21,6 +21,8 @@ pub enum SafetyFlag {
     UnknownOrIncompleteTopology,
     CyclicOrMalformedTopology,
     ReadOnlyMedia,
+    RescanRequired,
+    NoMountedVolume,
     InternalBusProtected,
 }
 
@@ -29,6 +31,7 @@ pub enum SafetyFlag {
 pub struct DeviceSafetyObservation {
     pub kname: String,
     pub flags: Vec<SafetyFlag>,
+    /// Preliminary topology observation only. Never authorizes a write.
     pub s2_eligible: bool,
 }
 
@@ -61,12 +64,27 @@ pub fn observe_safety(topology: &LinuxTopology) -> BTreeMap<String, DeviceSafety
         }
     }
 
+    // A non-unique device key can hide a protected mount on either parent.
+    let ambiguous_graph = topology.anomalies.iter().any(|a| {
+        matches!(
+            a,
+            TopologyAnomaly::DuplicateMajorMinor(_)
+                | TopologyAnomaly::DuplicateName(_)
+                | TopologyAnomaly::UnresolvedSwap
+        )
+    });
     let mut result = BTreeMap::new();
 
     for (kname, dev) in &topology.devices {
         let mut flags = BTreeSet::new();
 
-        if dev.raw.read_only {
+        if ambiguous_graph || dev.raw.size_bytes == 0 {
+            flags.insert(SafetyFlag::UnknownOrIncompleteTopology);
+        }
+        if dev.mounts.is_empty() {
+            flags.insert(SafetyFlag::NoMountedVolume);
+        }
+        if dev.raw.read_only || dev.mounts.iter().any(|m| !m.entry.writable) {
             flags.insert(SafetyFlag::ReadOnlyMedia);
         }
         if dev.has_cycle {
@@ -155,8 +173,22 @@ pub fn observe_safety(topology: &LinuxTopology) -> BTreeMap<String, DeviceSafety
                 flags.insert(SafetyFlag::ProtectedSiblingPartition);
             }
             if let Some(leaf_dev) = topology.devices.get(leaf) {
-                let missing_id = leaf_dev.raw.serial.as_deref().is_none_or(str::is_empty)
-                    && leaf_dev.raw.wwn.as_deref().is_none_or(str::is_empty);
+                if leaf_dev.raw.read_only {
+                    flags.insert(SafetyFlag::ReadOnlyMedia);
+                }
+                if leaf_dev.raw.size_bytes == 0 || !leaf_dev.raw.holders.is_empty() {
+                    flags.insert(SafetyFlag::UnknownOrIncompleteTopology);
+                }
+                let missing_id = leaf_dev
+                    .raw
+                    .serial
+                    .as_deref()
+                    .is_none_or(|v| v.trim().is_empty())
+                    && leaf_dev
+                        .raw
+                        .wwn
+                        .as_deref()
+                        .is_none_or(|v| v.trim().is_empty());
                 let dup_serial = leaf_dev
                     .raw
                     .serial

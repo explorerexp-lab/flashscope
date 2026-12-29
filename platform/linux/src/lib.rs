@@ -54,7 +54,13 @@ pub fn discover_linux_topology(
     let swaps = parse_swaps(&raw.swaps_text)?;
 
     let topology = resolve_topology(&blocks, &mounts, &swaps);
-    let safety = observe_safety(&topology);
+    let mut safety = observe_safety(&topology);
+    if tracker.rescan_required() {
+        for observation in safety.values_mut() {
+            observation.flags.push(safety::SafetyFlag::RescanRequired);
+            observation.s2_eligible = false;
+        }
+    }
 
     Ok(DiscoveryOutput {
         topology,

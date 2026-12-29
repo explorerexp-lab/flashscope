@@ -15,5 +15,6 @@ The crate is structured into five strictly separated layers using only the Rust 
 ## Validation & Limitations
 
 - **Offline only:** No live `/sys`, `/proc`, device nodes, mounting, or diagnostic utilities are accessed.
-- **Toolchain note:** `cargo` and `rustc` are not installed on this host, so Rust compilation/Clippy/tests must be executed in CI or a Rust-equipped environment.
+- **Workspace checks.** Run `cargo test --locked -p flashscope-platform-linux` from the repository root. Workspace CI includes this crate. The offline tests run on any supported host and do not certify native Linux behaviour.
+- **Eligibility scope.** `s2_eligible` is only a preliminary topology observation. A writable mount and superblock, unambiguous backing, no pending rescan and a writable parent are required. Duplicate kernel names, duplicate device numbers and unresolved swap entries conservatively block the snapshot. File-backed swap resolution is deferred. A positive observation never replaces preflight, ownership checks or explicit consent.
 - **Remaining native work:** Implement a native `MetadataSource` reading `/sys/class/block`, `/proc/self/mountinfo`, `/proc/swaps`, and `udev` (`libudev`) in a later integration PR, followed by opt-in S0 lab comparison in `FS-015`.

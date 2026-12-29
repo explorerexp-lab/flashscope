@@ -36,6 +36,8 @@ pub enum TopologyAnomaly {
         missing_parent: String,
     },
     DuplicateMajorMinor(MajorMinor),
+    DuplicateName(String),
+    UnresolvedSwap,
     DuplicateSerial {
         serial: String,
         nodes: Vec<String>,
@@ -206,7 +208,9 @@ pub fn resolve_topology(
             anomalies.push(TopologyAnomaly::DuplicateMajorMinor(b.dev));
         }
         kinds.insert(b.kname.clone(), classify_kind(b));
-        by_name.insert(b.kname.clone(), b.clone());
+        if by_name.insert(b.kname.clone(), b.clone()).is_some() {
+            anomalies.push(TopologyAnomaly::DuplicateName(b.kname.clone()));
+        }
     }
 
     // Detect duplicate serial numbers across distinct physical disks.
@@ -271,7 +275,7 @@ pub fn resolve_topology(
         });
     }
 
-    let swap_filenames: BTreeSet<&str> = swaps.iter().map(|s| s.filename.as_str()).collect();
+    let mut swap_filenames: BTreeSet<&str> = swaps.iter().map(|s| s.filename.as_str()).collect();
     let mut devices = BTreeMap::new();
 
     for (kname, raw) in &by_name {
@@ -285,8 +289,9 @@ pub fn resolve_topology(
             .as_ref()
             .map(|n| format!("/dev/mapper/{n}"))
             .unwrap_or_default();
-        let is_swap_active = swap_filenames.contains(dev_path.as_str())
-            || (!dm_path.is_empty() && swap_filenames.contains(dm_path.as_str()));
+        let is_swap_active = swap_filenames.remove(dev_path.as_str());
+        let mapper_swap = !dm_path.is_empty() && swap_filenames.remove(dm_path.as_str());
+        let is_swap_active = is_swap_active || mapper_swap;
 
         let dev_mounts: Vec<ResolvedMount> = resolved_mounts
             .iter()
@@ -308,6 +313,9 @@ pub fn resolve_topology(
         );
     }
 
+    if !swap_filenames.is_empty() {
+        anomalies.push(TopologyAnomaly::UnresolvedSwap);
+    }
     LinuxTopology {
         devices,
         mounts: resolved_mounts,
