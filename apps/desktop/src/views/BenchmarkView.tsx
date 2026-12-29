@@ -15,8 +15,8 @@ export const BenchmarkView: React.FC<{ device: SyntheticDevice }> = ({ device })
     () => ({
       tooltip: { trigger: 'axis' as const },
       legend: { data: ['Read (MiB/s)', 'Write (MiB/s)'], textStyle: { color: '#94a3b8' } },
-      dataZoom: [{ type: 'inside' as const }, { type: 'slider' as const, height: 16 }],
-      grid: { left: 48, right: 20, top: 32, bottom: 42 },
+      dataZoom: [{ type: 'inside' as const }, { type: 'slider' as const, height: 16, bottom: 6 }],
+      grid: { left: 48, right: 20, top: 32, bottom: 64 },
       xAxis: {
         type: 'category' as const,
         data: profile.timeSeriesMiBs.map((pt) => `${pt.sec}s`),

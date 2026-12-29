@@ -1,12 +1,52 @@
-import React from 'react';
-import { AlertTriangle, HelpCircle } from 'lucide-react';
+import React, { useMemo, useState } from 'react';
+import { AlertTriangle, ArrowUpDown, Check, Copy, HelpCircle } from 'lucide-react';
 import type { SyntheticDevice, ViewMode } from '../types/flashscope';
+
+type SortField = 'id' | 'name' | 'value' | 'rawValue';
 
 export const HealthView: React.FC<{
   device: SyntheticDevice;
   mode: ViewMode;
 }> = ({ device, mode }) => {
   const { health } = device;
+  const [attrQuery, setAttrQuery] = useState('');
+  const [sortField, setSortField] = useState<SortField>('id');
+  const [sortAsc, setSortAsc] = useState(true);
+  const [copiedId, setCopiedId] = useState<string | null>(null);
+
+  const sortedAttributes = useMemo(() => {
+    const q = attrQuery.trim().toLowerCase();
+    const filtered = health.attributes.filter(
+      (a) =>
+        !q ||
+        a.name.toLowerCase().includes(q) ||
+        String(a.id).toLowerCase().includes(q) ||
+        a.provenance.toLowerCase().includes(q),
+    );
+    return [...filtered].sort((a, b) => {
+      const av = a[sortField];
+      const bv = b[sortField];
+      const cmp =
+        typeof av === 'number' && typeof bv === 'number'
+          ? av - bv
+          : String(av).localeCompare(String(bv), undefined, { numeric: true });
+      return sortAsc ? cmp : -cmp;
+    });
+  }, [health.attributes, attrQuery, sortField, sortAsc]);
+
+  const toggleSort = (field: SortField) => {
+    if (sortField === field) setSortAsc((v) => !v);
+    else {
+      setSortField(field);
+      setSortAsc(true);
+    }
+  };
+
+  const handleCopyValue = (id: string | number, text: string) => {
+    navigator.clipboard?.writeText?.(text).catch(() => undefined);
+    setCopiedId(String(id));
+    setTimeout(() => setCopiedId((cur) => (cur === String(id) ? null : cur)), 1500);
+  };
 
   return (
     <div className="space-y-4">
@@ -88,31 +128,66 @@ export const HealthView: React.FC<{
       {mode === 'expert' && (
         <div className="space-y-4">
           <section className="rounded-md border overflow-hidden" style={{ backgroundColor: 'var(--bg-surface)', borderColor: 'var(--border-subtle)' }}>
-            <div className="px-4 py-2.5 border-b" style={{ borderColor: 'var(--border-subtle)' }}>
+            <div className="px-4 py-2.5 border-b flex flex-wrap items-center justify-between gap-2" style={{ borderColor: 'var(--border-subtle)' }}>
               <h2 className="text-sm font-semibold">
                 Raw {health.protocol} Attributes & Provenance
               </h2>
+              {health.attributes.length > 0 && (
+                <input
+                  type="search"
+                  aria-label="Filter SMART attributes"
+                  placeholder="Search attributes…"
+                  value={attrQuery}
+                  onChange={(e) => setAttrQuery(e.target.value)}
+                  className="rounded border px-2 py-1 text-xs w-52"
+                  style={{
+                    backgroundColor: 'var(--bg-surface-alt)',
+                    borderColor: 'var(--border-strong)',
+                  }}
+                />
+              )}
             </div>
             {health.attributes.length === 0 ? (
               <div className="p-4 text-xs" style={{ color: 'var(--text-muted)' }}>
                 No raw attributes exposed by this device/protocol.
+              </div>
+            ) : sortedAttributes.length === 0 ? (
+              <div className="p-4 text-xs" style={{ color: 'var(--text-muted)' }}>
+                No attributes match “{attrQuery}”.
               </div>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
                   <thead style={{ backgroundColor: 'var(--bg-surface-alt)', color: 'var(--text-muted)' }}>
                     <tr>
-                      <th className="px-3 py-2 font-medium">ID</th>
-                      <th className="px-3 py-2 font-medium">Attribute</th>
-                      <th className="px-3 py-2 font-medium">Value</th>
+                      <th className="px-3 py-2 font-medium">
+                        <button type="button" onClick={() => toggleSort('id')} className="inline-flex items-center gap-1 hover:underline">
+                          ID <ArrowUpDown className="w-3 h-3" aria-hidden="true" />
+                        </button>
+                      </th>
+                      <th className="px-3 py-2 font-medium">
+                        <button type="button" onClick={() => toggleSort('name')} className="inline-flex items-center gap-1 hover:underline">
+                          Attribute <ArrowUpDown className="w-3 h-3" aria-hidden="true" />
+                        </button>
+                      </th>
+                      <th className="px-3 py-2 font-medium">
+                        <button type="button" onClick={() => toggleSort('value')} className="inline-flex items-center gap-1 hover:underline">
+                          Value <ArrowUpDown className="w-3 h-3" aria-hidden="true" />
+                        </button>
+                      </th>
                       <th className="px-3 py-2 font-medium">Threshold</th>
-                      <th className="px-3 py-2 font-medium">Raw</th>
+                      <th className="px-3 py-2 font-medium">
+                        <button type="button" onClick={() => toggleSort('rawValue')} className="inline-flex items-center gap-1 hover:underline">
+                          Raw <ArrowUpDown className="w-3 h-3" aria-hidden="true" />
+                        </button>
+                      </th>
                       <th className="px-3 py-2 font-medium">Unit</th>
                       <th className="px-3 py-2 font-medium">Provenance</th>
+                      <th className="px-3 py-2 font-medium">Copy</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y font-mono tabular-nums" style={{ borderColor: 'var(--border-subtle)' }}>
-                    {health.attributes.map((attr) => (
+                    {sortedAttributes.map((attr) => (
                       <tr key={String(attr.id)}>
                         <td className="px-3 py-2">{attr.id}</td>
                         <td className="px-3 py-2 font-sans font-medium">{attr.name}</td>
@@ -121,6 +196,27 @@ export const HealthView: React.FC<{
                         <td className="px-3 py-2">{attr.rawValue}</td>
                         <td className="px-3 py-2 font-sans">{attr.unit}</td>
                         <td className="px-3 py-2" style={{ color: 'var(--text-muted)' }}>{attr.provenance}</td>
+                        <td className="px-3 py-2">
+                          <button
+                            type="button"
+                            aria-label={`Copy ${attr.name} value`}
+                            onClick={() => handleCopyValue(attr.id, `${attr.name}: ${attr.rawValue} ${attr.unit}`)}
+                            className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded border text-[11px] font-sans"
+                            style={{ borderColor: 'var(--border-subtle)' }}
+                          >
+                            {copiedId === String(attr.id) ? (
+                              <>
+                                <Check className="w-3 h-3" aria-hidden="true" />
+                                Copied
+                              </>
+                            ) : (
+                              <>
+                                <Copy className="w-3 h-3" aria-hidden="true" />
+                                Copy
+                              </>
+                            )}
+                          </button>
+                        </td>
                       </tr>
                     ))}
                   </tbody>

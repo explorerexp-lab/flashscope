@@ -36,6 +36,12 @@ export const VerifyView: React.FC<VerifyViewProps> = ({ device, job, onUpdateJob
   const scenario = DIAGNOSTIC_FIXTURES[device.defaultFixtureId];
   const [selectedFixtureId, setSelectedFixtureId] = useState<string>(device.defaultFixtureId);
   const [planErrors, setPlanErrors] = useState<string[]>([]);
+  const [selectedRegionIndex, setSelectedRegionIndex] = useState<number>(0);
+
+  const selectedRegion =
+    device.logicalRegions.find((r) => r.index === selectedRegionIndex) ??
+    device.logicalRegions[0];
+  const testedRegionCount = device.logicalRegions.filter((r) => r.status !== 'untested').length;
 
   const plannedBytes = scopeGiB * 1024 * 1024 * 1024;
   const reserveBytes = Math.max(256 * 1024 * 1024, Math.ceil(device.freeBytes * 0.05));
@@ -279,7 +285,7 @@ export const VerifyView: React.FC<VerifyViewProps> = ({ device, job, onUpdateJob
           <div>
             <h2 className="text-sm font-semibold">Logical Storage Region Map (Synthetic)</h2>
             <p className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
-              Represents logical file/offset regions only — never physical NAND flash blocks.
+              Represents logical file/offset regions only — never physical NAND flash blocks. Tested: {testedRegionCount}/{device.logicalRegions.length}.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-3 text-[11px]">
@@ -291,21 +297,54 @@ export const VerifyView: React.FC<VerifyViewProps> = ({ device, job, onUpdateJob
             ))}
           </div>
         </div>
-        <div className="grid grid-cols-8 sm:grid-cols-16 gap-1.5" role="grid" aria-label="Logical storage regions">
-          {device.logicalRegions.map((reg) => (
-            <div
-              key={reg.index}
-              title={`Region ${reg.index} (${reg.offsetLabel}): ${REGION_STYLE[reg.status].label}`}
-              className="h-6 rounded-sm border text-[10px] font-mono flex items-center justify-center text-white"
-              style={{
-                backgroundColor: REGION_STYLE[reg.status].color,
-                borderColor: 'var(--border-subtle)',
-              }}
-            >
-              {reg.index}
-            </div>
-          ))}
+        <div className="grid grid-cols-8 sm:grid-cols-16 gap-1.5" role="group" aria-label="Logical storage regions">
+          {device.logicalRegions.map((reg) => {
+            const isSelected = selectedRegion?.index === reg.index;
+            return (
+              <button
+                key={reg.index}
+                type="button"
+                aria-pressed={isSelected}
+                aria-label={`Region ${reg.index} (${reg.offsetLabel}): ${REGION_STYLE[reg.status].label}`}
+                title={`Region ${reg.index} (${reg.offsetLabel}): ${REGION_STYLE[reg.status].label}`}
+                onClick={() => setSelectedRegionIndex(reg.index)}
+                onMouseEnter={() => setSelectedRegionIndex(reg.index)}
+                className="h-6 rounded-sm border text-[10px] font-mono flex items-center justify-center text-white focus:outline-none"
+                style={{
+                  backgroundColor: REGION_STYLE[reg.status].color,
+                  borderColor: isSelected ? '#ffffff' : 'var(--border-subtle)',
+                  boxShadow: isSelected ? '0 0 0 2px var(--accent-primary)' : 'none',
+                }}
+              >
+                {reg.index}
+              </button>
+            );
+          })}
         </div>
+        {selectedRegion && (
+          <div
+            className="mt-3 p-2.5 rounded border text-xs flex flex-wrap items-center justify-between gap-2"
+            style={{ backgroundColor: 'var(--bg-surface-alt)', borderColor: 'var(--border-subtle)' }}
+          >
+            <div className="font-mono">
+              <strong>Region {selectedRegion.index}</strong> · Offset: {selectedRegion.offsetLabel} · Status:{' '}
+              {REGION_STYLE[selectedRegion.status].label} ({selectedRegion.status === 'untested' ? 'Untested' : 'Tested'})
+            </div>
+            <div style={{ color: 'var(--text-secondary)' }}>
+              {selectedRegion.status === 'verified'
+                ? 'Read-back digest matched planned pattern.'
+                : selectedRegion.status === 'corrupted'
+                  ? 'Byte mismatch detected during read-back.'
+                  : selectedRegion.status === 'suspected_alias'
+                    ? 'Earlier logical region overwritten by later write (alias signature).'
+                    : selectedRegion.status === 'unreadable'
+                      ? 'I/O read error prevented verification.'
+                      : selectedRegion.status === 'slow'
+                        ? 'Completed with elevated latency.'
+                        : 'Not yet written or verified in this scope.'}
+            </div>
+          </div>
+        )}
       </section>
     </div>
   );

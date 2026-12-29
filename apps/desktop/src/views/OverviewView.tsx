@@ -1,6 +1,7 @@
 import React from 'react';
 import { AlertTriangle, CheckCircle2, Info, ShieldAlert } from 'lucide-react';
 import { VerdictBadge } from '../components/Badge';
+import { DeviceIcon } from '../components/DeviceIcon';
 import { formatBytesBinary, formatBytesDecimal } from '../utils/format';
 import type { NavSection, SyntheticDevice } from '../types/flashscope';
 
@@ -67,6 +68,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
           )}
           <div>
             <div className="flex items-center gap-2">
+              <DeviceIcon device={device} className="w-4 h-4 shrink-0" />
               <span className="text-sm font-semibold">{device.name}</span>
               <VerdictBadge verdict={device.strongestVerdict} />
               <span className="text-[11px] font-mono px-1.5 py-0.5 rounded border" style={{ borderColor: 'var(--border-subtle)', color: 'var(--text-muted)' }}>
@@ -190,7 +192,12 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                     backgroundColor: d.id === device.id ? 'var(--accent-primary-soft)' : 'transparent',
                   }}
                 >
-                  <td className="px-4 py-2 font-medium">{d.name}</td>
+                  <td className="px-4 py-2 font-medium">
+                    <span className="inline-flex items-center gap-2">
+                      <DeviceIcon device={d} className="w-3.5 h-3.5 shrink-0" />
+                      <span>{d.name}</span>
+                    </span>
+                  </td>
                   <td className="px-4 py-2 font-mono">{d.platform}</td>
                   <td className="px-4 py-2">{d.transport}</td>
                   <td className="px-4 py-2 font-mono tabular-nums">{formatBytesDecimal(d.reportedBytes)}</td>
