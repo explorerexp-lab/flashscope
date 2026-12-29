@@ -30,8 +30,10 @@ const REGION_STYLE: Record<LogicalRegion['status'], { label: string; color: stri
 };
 
 export const VerifyView: React.FC<VerifyViewProps> = ({ device, job, onUpdateJob }) => {
-  const [scopeGiB, setScopeGiB] = useState<number>(1);
-  const [consentConfirmed, setConsentConfirmed] = useState<boolean>(false);
+  const [scopeGiB, setScopeGiB] = useState<number>(job.plannedBytes / 2 ** 30 || 1);
+  const [approvedAt, setApprovedAt] = useState<number | null>(null);
+  const busy = job.phase === 'running' || job.phase === 'draining';
+  const scenario = DIAGNOSTIC_FIXTURES[device.defaultFixtureId];
   const [selectedFixtureId, setSelectedFixtureId] = useState<string>(device.defaultFixtureId);
   const [planErrors, setPlanErrors] = useState<string[]>([]);
 
@@ -40,6 +42,8 @@ export const VerifyView: React.FC<VerifyViewProps> = ({ device, job, onUpdateJob
   const activeFixture: SummaryV1 = DIAGNOSTIC_FIXTURES[selectedFixtureId] ?? DIAGNOSTIC_FIXTURES.unknown;
 
   const handleStart = async () => {
+    const consentConfirmed = approvedAt !== null && performance.now() - approvedAt < 60_000;
+    setApprovedAt(null);
     const evalRes = await evaluateSyntheticPlan(device, plannedBytes, consentConfirmed);
     if (!evalRes.allowed) {
       setPlanErrors(evalRes.reasons);
@@ -59,7 +63,7 @@ export const VerifyView: React.FC<VerifyViewProps> = ({ device, job, onUpdateJob
     }
 
     setPlanErrors([]);
-    const halfBytes = Math.floor(plannedBytes / 2);
+    const halfBytes = Math.min(Math.floor(plannedBytes / 2), Number(scenario.verified_bytes));
     onUpdateJob({
       jobId: `sim-run-${device.id}`,
       deviceId: device.id,
@@ -70,26 +74,25 @@ export const VerifyView: React.FC<VerifyViewProps> = ({ device, job, onUpdateJob
       findings: [],
       terminalState: null,
       verdict: null,
-      progressPercent: 50,
+      progressPercent: 100 * halfBytes / plannedBytes,
     });
   };
 
   const handleComplete = () => {
-    const verdict = reduceSummaryVerdict(
-      'verify',
-      'completed',
-      job.plannedBytes,
-      job.plannedBytes,
-      job.mismatchBytes,
-      job.findings,
-    );
+    // Never extrapolate a fixture pass to a larger requested scope.
+    const verifiedBytes = Number(scenario.verified_bytes);
+    const mismatchBytes = Number(scenario.mismatch_bytes);
+    const state = scenario.operation === 'inspect' ? 'interrupted' : scenario.state;
     onUpdateJob({
       ...job,
       phase: 'finished',
-      verifiedBytes: job.plannedBytes,
-      terminalState: 'completed',
-      verdict,
-      progressPercent: 100,
+      verifiedBytes,
+      mismatchBytes,
+      findings: scenario.findings,
+      terminalState: state,
+      verdict: reduceSummaryVerdict('verify', state, job.plannedBytes, verifiedBytes,
+        mismatchBytes, scenario.findings),
+      progressPercent: 100 * (verifiedBytes + mismatchBytes) / job.plannedBytes,
     });
   };
 
@@ -125,7 +128,7 @@ export const VerifyView: React.FC<VerifyViewProps> = ({ device, job, onUpdateJob
         <div>
           <h1 className="text-lg font-semibold tracking-tight">Capacity & Integrity Verification</h1>
           <p className="text-xs mt-0.5" style={{ color: 'var(--text-muted)' }}>
-            Simulated S2 workflow enforcing FS-005 policy gates and FS-002 verdict precedence.
+            Simulation only. Completion replays the device’s default case, covering at most 1 GiB. The fixture inspector is independent.
           </p>
         </div>
       </div>
@@ -142,7 +145,8 @@ export const VerifyView: React.FC<VerifyViewProps> = ({ device, job, onUpdateJob
               <select
                 aria-label="Verification scope in GiB"
                 value={scopeGiB}
-                onChange={(e) => setScopeGiB(Number(e.target.value))}
+                disabled={busy}
+                onChange={(e) => { setScopeGiB(Number(e.target.value)); setApprovedAt(null); }}
                 className="rounded border px-2 py-0.5 font-mono text-xs"
                 style={{ backgroundColor: 'var(--bg-surface-alt)', borderColor: 'var(--border-strong)' }}
               >
@@ -164,8 +168,9 @@ export const VerifyView: React.FC<VerifyViewProps> = ({ device, job, onUpdateJob
           <label className="flex items-center gap-2 text-xs cursor-pointer">
             <input
               type="checkbox"
-              checked={consentConfirmed}
-              onChange={(e) => setConsentConfirmed(e.target.checked)}
+              disabled={busy}
+              checked={approvedAt !== null}
+              onChange={(e) => setApprovedAt(e.target.checked ? performance.now() : null)}
             />
             <span>I confirm backups exist and this simulated device is expendable (60s consent window).</span>
           </label>

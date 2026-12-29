@@ -2,18 +2,19 @@
 //! Simulation-only: no shell execution, no raw device access, no network listeners.
 
 use flashscope_core::summary::{Evidence, Operation, Source, State};
-use flashscope_fixtures::decode_summary;
+use flashscope_fixtures::{CASES, decode};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 use std::sync::Mutex;
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct DesktopDeviceDescriptor {
     pub id: String,
     pub name: String,
     pub s2_eligible: bool,
     pub free_bytes: u64,
-    pub default_fixture: String,
+    pub default_fixture_id: String,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -42,55 +43,34 @@ pub struct DesktopSimState {
 }
 
 fn synthetic_catalog() -> Vec<DesktopDeviceDescriptor> {
-    vec![
-        DesktopDeviceDescriptor {
-            id: "synth-nvme-healthy".to_string(),
-            name: "Healthy Internal NVMe SSD (System)".to_string(),
-            s2_eligible: false,
-            free_bytes: 420_000_000_000,
-            default_fixture: "blocked".to_string(),
-        },
-        DesktopDeviceDescriptor {
-            id: "synth-usb3-flash".to_string(),
-            name: "USB 3 Flash Drive (64 GB)".to_string(),
-            s2_eligible: true,
-            free_bytes: 63_900_000_000,
-            default_fixture: "verified".to_string(),
-        },
-    ]
+    let catalog: BTreeMap<String, DesktopDeviceDescriptor> =
+        serde_json::from_str(include_str!("../../src/data/descriptors.json"))
+            .expect("invalid embedded simulation catalog");
+    catalog.into_values().collect()
 }
 
 #[tauri::command]
-pub fn list_synthetic_devices() -> Vec<DesktopDeviceDescriptor> {
+fn list_synthetic_devices() -> Vec<DesktopDeviceDescriptor> {
     synthetic_catalog()
 }
 
 #[tauri::command]
-pub fn get_synthetic_device(device_id: String) -> Option<DesktopDeviceDescriptor> {
-    synthetic_catalog()
-        .into_iter()
-        .find(|d| d.id == device_id)
+fn get_synthetic_device(device_id: String) -> Option<DesktopDeviceDescriptor> {
+    synthetic_catalog().into_iter().find(|d| d.id == device_id)
 }
 
 #[tauri::command]
-pub fn load_fixture_summary(fixture_id: String) -> Result<serde_json::Value, String> {
-    let raw = match fixture_id.as_str() {
-        "verified" => include_str!("../../../fixtures/verified.json"),
-        "corruption" => include_str!("../../../fixtures/corruption.json"),
-        "alias" => include_str!("../../../fixtures/alias.json"),
-        "partial" => include_str!("../../../fixtures/partial.json"),
-        "missing" => include_str!("../../../fixtures/missing.json"),
-        "read-error" => include_str!("../../../fixtures/read-error.json"),
-        "unknown" => include_str!("../../../fixtures/unknown.json"),
-        "blocked" => include_str!("../../../fixtures/blocked.json"),
-        _ => return Err("unknown fixture case".to_string()),
-    };
-    let summary = decode_summary(raw).map_err(|e| format!("{e:?}"))?;
-    serde_json::to_value(summary.evidence()).map_err(|e| e.to_string())
+fn load_fixture_summary(fixture_id: String) -> Result<serde_json::Value, String> {
+    let (_, raw) = CASES
+        .iter()
+        .find(|(name, _)| *name == fixture_id)
+        .ok_or("unknown fixture case")?;
+    decode(raw).map_err(|e| format!("{e:?}"))?;
+    serde_json::from_str(raw).map_err(|e| e.to_string())
 }
 
 #[tauri::command]
-pub fn evaluate_synthetic_plan(
+fn evaluate_synthetic_plan(
     device_id: String,
     planned_bytes: u64,
     consent_fresh: bool,
@@ -103,7 +83,7 @@ pub fn evaluate_synthetic_plan(
             reasons: vec!["unknown_synthetic_device".to_string()],
         };
     };
-    let reserve_bytes = (256 * 1024 * 1024).max((dev.free_bytes / 100) * 5);
+    let reserve_bytes = flashscope_core::policy::required_reserve_bytes(dev.free_bytes);
     let max_plan_bytes = dev.free_bytes.saturating_sub(reserve_bytes);
     let mut reasons = Vec::new();
     if !dev.s2_eligible {
@@ -124,11 +104,16 @@ pub fn evaluate_synthetic_plan(
 }
 
 #[tauri::command]
-pub fn start_simulated_job(
+fn start_simulated_job(
     state: tauri::State<'_, DesktopSimState>,
     device_id: String,
     planned_bytes: u64,
+    consent_fresh: bool,
 ) -> Result<DesktopJobStatus, String> {
+    let plan = evaluate_synthetic_plan(device_id.clone(), planned_bytes, consent_fresh);
+    if !plan.allowed {
+        return Err(plan.reasons.join(", "));
+    }
     let job_id = format!("sim-{device_id}");
     let status = DesktopJobStatus {
         job_id: job_id.clone(),
@@ -149,7 +134,7 @@ pub fn start_simulated_job(
 }
 
 #[tauri::command]
-pub fn cancel_simulated_job(
+fn cancel_simulated_job(
     state: tauri::State<'_, DesktopSimState>,
     job_id: String,
 ) -> Result<DesktopJobStatus, String> {
@@ -177,7 +162,7 @@ pub fn cancel_simulated_job(
 }
 
 #[tauri::command]
-pub fn get_job_progress(
+fn get_job_progress(
     state: tauri::State<'_, DesktopSimState>,
     job_id: String,
 ) -> Result<DesktopJobStatus, String> {
@@ -191,7 +176,7 @@ pub fn get_job_progress(
 }
 
 #[tauri::command]
-pub fn get_validated_result(
+fn get_validated_result(
     state: tauri::State<'_, DesktopSimState>,
     job_id: String,
 ) -> Result<DesktopJobStatus, String> {
@@ -213,4 +198,37 @@ pub fn run() {
         ])
         .run(tauri::generate_context!())
         .expect("error running FlashScope desktop simulation");
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn all_cases_return_validated_wire_objects() {
+        for (name, raw) in CASES {
+            let value = load_fixture_summary(name.to_string()).unwrap();
+            assert_eq!(
+                value,
+                serde_json::from_str::<serde_json::Value>(raw).unwrap()
+            );
+        }
+        assert!(load_fixture_summary("../verified".into()).is_err());
+    }
+
+    #[test]
+    fn simulation_catalog_matches_fixture_and_plan_contracts() {
+        let devices = list_synthetic_devices();
+        assert_eq!(devices.len(), 12);
+        for d in devices {
+            assert!(load_fixture_summary(d.default_fixture_id.clone()).is_ok());
+            let json = serde_json::to_value(&d).unwrap();
+            assert_eq!(json["s2Eligible"], d.s2_eligible);
+            assert_eq!(json["freeBytes"], d.free_bytes);
+            assert!(!evaluate_synthetic_plan(d.id.clone(), 1024, false).allowed);
+            assert_eq!(
+                evaluate_synthetic_plan(d.id, 1024, true).allowed,
+                d.s2_eligible && d.free_bytes > 268435456
+            );
+        }
+    }
 }

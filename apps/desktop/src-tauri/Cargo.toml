@@ -10,7 +10,6 @@ publish = false
 tauri-build = { version = "2", features = [] }
 
 [dependencies]
-flashscope-app = { path = "../../../crates/app" }
 flashscope-core = { path = "../../../crates/core" }
 flashscope-fixtures = { path = "../../../crates/fixtures" }
 serde = { version = "1", features = ["derive"] }

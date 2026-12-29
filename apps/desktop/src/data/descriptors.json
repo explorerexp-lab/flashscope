@@ -1,0 +1,86 @@
+{
+  "synth-nvme-healthy": {
+    "id": "synth-nvme-healthy",
+    "name": "Healthy Internal NVMe SSD (System)",
+    "freeBytes": 420000000000,
+    "s2Eligible": false,
+    "defaultFixtureId": "blocked"
+  },
+  "synth-sata-ageing": {
+    "id": "synth-sata-ageing",
+    "name": "Ageing SATA SSD",
+    "freeBytes": 310000000000,
+    "s2Eligible": false,
+    "defaultFixtureId": "read-error"
+  },
+  "synth-ext-hdd": {
+    "id": "synth-ext-hdd",
+    "name": "External Mechanical HDD",
+    "freeBytes": 1990000000000,
+    "s2Eligible": true,
+    "defaultFixtureId": "verified"
+  },
+  "synth-usb3-flash": {
+    "id": "synth-usb3-flash",
+    "name": "USB 3 Flash Drive (64 GB)",
+    "freeBytes": 63900000000,
+    "s2Eligible": true,
+    "defaultFixtureId": "verified"
+  },
+  "synth-usb-counterfeit": {
+    "id": "synth-usb-counterfeit",
+    "name": "Counterfeit-Capacity USB Drive",
+    "freeBytes": 63950000000,
+    "s2Eligible": true,
+    "defaultFixtureId": "alias"
+  },
+  "synth-microsd": {
+    "id": "synth-microsd",
+    "name": "MicroSD Card (UHS-I Reader)",
+    "freeBytes": 127500000000,
+    "s2Eligible": true,
+    "defaultFixtureId": "partial"
+  },
+  "synth-usb-sata-no-smart": {
+    "id": "synth-usb-sata-no-smart",
+    "name": "USB-SATA Enclosure (No SMART)",
+    "freeBytes": 255800000000,
+    "s2Eligible": true,
+    "defaultFixtureId": "unknown"
+  },
+  "synth-readonly": {
+    "id": "synth-readonly",
+    "name": "Read-Only Storage Device",
+    "freeBytes": 18000000000,
+    "s2Eligible": false,
+    "defaultFixtureId": "blocked"
+  },
+  "synth-corrupted": {
+    "id": "synth-corrupted",
+    "name": "Device with Corrupted Test Data",
+    "freeBytes": 63900000000,
+    "s2Eligible": true,
+    "defaultFixtureId": "corruption"
+  },
+  "synth-shared-apfs": {
+    "id": "synth-shared-apfs",
+    "name": "Shared APFS Container (External SSD)",
+    "freeBytes": 210000000000,
+    "s2Eligible": false,
+    "defaultFixtureId": "blocked"
+  },
+  "synth-win-multi-extent": {
+    "id": "synth-win-multi-extent",
+    "name": "Windows Multi-Extent Volume",
+    "freeBytes": 250000000000,
+    "s2Eligible": false,
+    "defaultFixtureId": "blocked"
+  },
+  "synth-linux-luks": {
+    "id": "synth-linux-luks",
+    "name": "Linux Encrypted Mapping (dm-crypt / LUKS2)",
+    "freeBytes": 254000000000,
+    "s2Eligible": false,
+    "defaultFixtureId": "unknown"
+  }
+}

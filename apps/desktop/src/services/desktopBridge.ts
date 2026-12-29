@@ -63,14 +63,20 @@ export function reduceSummaryVerdict(
   return 'passed_scope';
 }
 
+type Descriptor = Pick<SyntheticDevice, 'id' | 'name' | 'freeBytes' | 's2Eligible' | 'defaultFixtureId'>;
+
 export async function listSyntheticDevices(): Promise<SyntheticDevice[]> {
-  const fromRust = await tauriInvoke<SyntheticDevice[]>('list_synthetic_devices');
-  return fromRust ?? SYNTHETIC_DEVICES;
+  const rows = await tauriInvoke<Descriptor[]>('list_synthetic_devices');
+  if (!rows) return SYNTHETIC_DEVICES;
+  // Native descriptors are a subset. Keep the topology, telemetry and UI ordering.
+  return SYNTHETIC_DEVICES.map(device => {
+    const row = rows.find(item => item.id === device.id);
+    return row ? { ...device, ...row } : device;
+  });
 }
 
 export async function getSyntheticDevice(deviceId: string): Promise<SyntheticDevice | undefined> {
-  const fromRust = await tauriInvoke<SyntheticDevice>('get_synthetic_device', { deviceId });
-  return fromRust ?? SYNTHETIC_DEVICES.find((d) => d.id === deviceId);
+  return (await listSyntheticDevices()).find(d => d.id === deviceId);
 }
 
 export async function loadFixtureSummary(fixtureId: string): Promise<SummaryV1> {

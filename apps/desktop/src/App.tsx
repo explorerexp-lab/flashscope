@@ -58,6 +58,7 @@ export const App: React.FC = () => {
     devices.find((d) => d.id === selectedDeviceId) ?? devices[0];
 
   const handleSelectDevice = (id: string) => {
+    if (job.phase === 'running' || job.phase === 'draining') return;
     setSelectedDeviceId(id);
     setJob({
       jobId: 'none',
@@ -100,7 +101,7 @@ export const App: React.FC = () => {
           {section === 'devices' && <DevicesView device={currentDevice} mode={mode} />}
           {section === 'health' && <HealthView device={currentDevice} mode={mode} />}
           {section === 'verify' && (
-            <VerifyView device={currentDevice} job={job} onUpdateJob={setJob} />
+            <VerifyView key={currentDevice.id} device={currentDevice} job={job} onUpdateJob={setJob} />
           )}
           {section === 'benchmark' && <BenchmarkView device={currentDevice} />}
           {section === 'retention' && <RetentionView device={currentDevice} />}
