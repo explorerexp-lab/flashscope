@@ -52,6 +52,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "flashscope-history"
+version = "0.1.0-dev"
+dependencies = [
+ "flashscope-core",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "flashscope-platform-linux"
 version = "0.1.0-dev"
 

@@ -6,6 +6,7 @@ members = [
     "apps/cli",
     "crates/core",
     "crates/fixtures",
+    "crates/history",
     "crates/app",
     "platform/linux",
     "platform/macos",
