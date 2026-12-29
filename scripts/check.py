@@ -86,8 +86,9 @@ for case in invalid:
     except ValueError:
         continue
     raise ValueError("invalid example accepted")
-docs = list(ROOT.glob("*.md")) + list((ROOT / "docs").glob("*.md"))
-docs += list((ROOT / ".github").rglob("*.md"))
+docs = sorted(ROOT.glob("*.md"))
+for folder in ("docs", ".github", "tests"):
+    docs.extend(sorted((ROOT / folder).rglob("*.md")))
 backlog = (ROOT / "docs/backlog.md").read_text(encoding="utf-8")
 tickets = re.findall(r"^(?:### |\| )(FS-\d{3}) ", backlog, re.M)
 require(len(set(tickets)) == len(tickets) and
