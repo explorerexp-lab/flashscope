@@ -1,13 +1,7 @@
 //! Integration tests for `flashscope_core::policy`.
 //! All tests run on synthetic in-memory data; no OS calls, hardware, or real I/O.
 
-use flashscope_core::policy::{
-    ActionPhase, ActiveJob, CleanupAction, CleanupContext, ConsentRecord, Decision,
-    InventorySnapshot, MAX_CONSENT_AGE_SECONDS, MIN_RESERVE_BYTES, MappingKind, MappingRecord,
-    MediumRecord, PartitionRecord, PartitionRole, Platform, PolicyOperation, PolicyRequest,
-    ReasonCode, RuntimeEvent, SafetyClass, TargetSelector, VolumeRecord, evaluate_cleanup,
-    evaluate_preflight, evaluate_runtime_event, required_reserve_bytes,
-};
+use flashscope_core::policy::*;
 use flashscope_core::summary::{Evidence, Finding, Operation, Source, State, Verdict};
 
 fn base_medium() -> MediumRecord {

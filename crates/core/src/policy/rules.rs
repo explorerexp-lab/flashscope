@@ -1,11 +1,11 @@
 //! Pure safety policy evaluation rules for FS-005.
 //! Uses only `std` and `crate::summary::State`. No I/O, no OS calls, no verdict calculation.
 
+use crate::policy::types::{MAX_CONSENT_AGE_SECONDS, MIN_RESERVE_BYTES};
 use crate::policy::types::{
     ActionPhase, ActiveJob, CleanupAction, CleanupContext, Decision, InventorySnapshot,
-    MAX_CONSENT_AGE_SECONDS, MIN_RESERVE_BYTES, MappingKind, MediumRecord, PartitionRole,
-    PolicyOperation, PolicyOutcome, PolicyRequest, ReasonCode, RuntimeEvent, SafetyClass,
-    TargetSelector, VolumeRecord,
+    MappingKind, MediumRecord, PartitionRole, PolicyOperation, PolicyOutcome, PolicyRequest,
+    ReasonCode, RuntimeEvent, SafetyClass, TargetSelector, VolumeRecord,
 };
 use crate::summary::State;
 
