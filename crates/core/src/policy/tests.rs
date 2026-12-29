@@ -82,7 +82,10 @@ fn sc_001_device_replacement() {
     assert_eq!(out.decision, Decision::StopAndDrain);
     assert_eq!(out.terminal_state, State::Interrupted);
     assert_eq!(out.cleanup_action, CleanupAction::PreserveOnTargetMismatch);
-    assert!(out.reasons.contains(&ReasonCode::TargetReplacedDuringOperation));
+    assert!(
+        out.reasons
+            .contains(&ReasonCode::TargetReplacedDuringOperation)
+    );
     assert!(out.reasons.contains(&ReasonCode::GenerationMismatch));
 }
 
@@ -137,7 +140,10 @@ fn sc_003_missing_identifiers() {
     let out = evaluate_preflight(&inv, &req);
     assert_eq!(out.action_phase, ActionPhase::PreFlightRefusal);
     assert_eq!(out.decision, Decision::Refuse);
-    assert!(out.reasons.contains(&ReasonCode::UnverifiableBackingIdentity));
+    assert!(
+        out.reasons
+            .contains(&ReasonCode::UnverifiableBackingIdentity)
+    );
     assert!(out.reasons.contains(&ReasonCode::MissingDeviceIdentifiers));
 }
 
@@ -162,7 +168,10 @@ fn sc_004_system_disk_protection() {
     };
     let out = evaluate_preflight(&inv, &req);
     assert_eq!(out.decision, Decision::Refuse);
-    assert!(out.reasons.contains(&ReasonCode::InternalSystemDiskProtected));
+    assert!(
+        out.reasons
+            .contains(&ReasonCode::InternalSystemDiskProtected)
+    );
     assert!(out.reasons.contains(&ReasonCode::ProtectedSiblingPartition));
 }
 
@@ -293,7 +302,10 @@ fn sc_009_windows_multi_extent() {
     };
     let out = evaluate_preflight(&inv, &req);
     assert_eq!(out.decision, Decision::Refuse);
-    assert!(out.reasons.contains(&ReasonCode::MultiExtentVolumeUnsupported));
+    assert!(
+        out.reasons
+            .contains(&ReasonCode::MultiExtentVolumeUnsupported)
+    );
     assert!(out.reasons.contains(&ReasonCode::MultipleBackingMedia));
 }
 
@@ -325,7 +337,10 @@ fn sc_010_linux_bind_mount() {
     assert_eq!(out.decision, Decision::Refuse);
     assert!(out.reasons.contains(&ReasonCode::BindMountRejected));
     assert!(out.reasons.contains(&ReasonCode::MountCrossingOrAlias));
-    assert!(out.reasons.contains(&ReasonCode::InternalSystemDiskProtected));
+    assert!(
+        out.reasons
+            .contains(&ReasonCode::InternalSystemDiskProtected)
+    );
 }
 
 #[test]
@@ -352,7 +367,10 @@ fn sc_011_encrypted_mapping() {
     };
     let out = evaluate_preflight(&inv, &req);
     assert_eq!(out.decision, Decision::Refuse);
-    assert!(out.reasons.contains(&ReasonCode::EncryptedMappingInspectionOnly));
+    assert!(
+        out.reasons
+            .contains(&ReasonCode::EncryptedMappingInspectionOnly)
+    );
 }
 
 #[test]
@@ -435,7 +453,10 @@ fn sc_015_interrupted_cleanup() {
     assert_eq!(out.decision, Decision::StopAndDrain);
     assert_eq!(out.terminal_state, State::Interrupted);
     assert_eq!(out.cleanup_action, CleanupAction::PreserveAmbiguousFiles);
-    assert!(out.reasons.contains(&ReasonCode::InterruptedCleanupAmbiguousLeftovers));
+    assert!(
+        out.reasons
+            .contains(&ReasonCode::InterruptedCleanupAmbiguousLeftovers)
+    );
     assert!(out.reasons.contains(&ReasonCode::RestartInvalidatedConsent));
 }
 
@@ -454,7 +475,10 @@ fn sc_016_insufficient_space() {
     };
     let out = evaluate_preflight(&inv, &req);
     assert_eq!(out.decision, Decision::Refuse);
-    assert_eq!(out.reasons, vec![ReasonCode::InsufficientFreeSpaceAfterReserve]);
+    assert_eq!(
+        out.reasons,
+        vec![ReasonCode::InsufficientFreeSpaceAfterReserve]
+    );
 }
 
 #[test]
@@ -644,7 +668,10 @@ fn control_valid_consent_on_encrypted_mapping_refuses() {
     };
     let out = evaluate_preflight(&inv, &req);
     assert_eq!(out.decision, Decision::Refuse);
-    assert_eq!(out.reasons, vec![ReasonCode::EncryptedMappingInspectionOnly]);
+    assert_eq!(
+        out.reasons,
+        vec![ReasonCode::EncryptedMappingInspectionOnly]
+    );
 }
 
 // --- Boundary and integration checks ---
@@ -674,11 +701,17 @@ fn consent_expiry_and_generation_boundaries() {
     let mut stale = valid_consent();
     stale.age_seconds = 1;
     stale.generation = 2;
-    assert_eq!(eval_with(&stale).reasons, vec![ReasonCode::GenerationMismatch]);
+    assert_eq!(
+        eval_with(&stale).reasons,
+        vec![ReasonCode::GenerationMismatch]
+    );
 
     let mut reused = valid_consent();
     reused.single_use_remaining = false;
-    assert_eq!(eval_with(&reused).reasons, vec![ReasonCode::MissingExplicitConsent]);
+    assert_eq!(
+        eval_with(&reused).reasons,
+        vec![ReasonCode::MissingExplicitConsent]
+    );
 }
 
 #[test]
@@ -704,7 +737,10 @@ fn cancellation_after_corruption_preserves_unsafe_verdict_in_summary() {
     };
     let policy_out = evaluate_runtime_event(&job, &RuntimeEvent::CancelRequested);
     assert_eq!(policy_out.terminal_state, State::Cancelled);
-    assert_eq!(policy_out.cleanup_action, CleanupAction::DeleteRecordedOwnedOnly);
+    assert_eq!(
+        policy_out.cleanup_action,
+        CleanupAction::DeleteRecordedOwnedOnly
+    );
 
     let summary = Evidence {
         source: Source::Fixture,
@@ -716,8 +752,8 @@ fn cancellation_after_corruption_preserves_unsafe_verdict_in_summary() {
         mismatch_bytes: 1,
         findings: vec![Finding::DataMismatch],
     }
-        .evaluate()
-        .expect("valid cancelled-with-mismatch evidence");
+    .evaluate()
+    .expect("valid cancelled-with-mismatch evidence");
     assert_eq!(summary.verdict(), Verdict::Unsafe);
 }
 
@@ -743,7 +779,10 @@ fn safe_cleanup_allows_only_verified_recorded_files() {
         observed_files: vec!["0001.h2w".to_string()],
     });
     assert_eq!(mismatch.action_phase, ActionPhase::CleanupPreserve);
-    assert_eq!(mismatch.cleanup_action, CleanupAction::PreserveOnTargetMismatch);
+    assert_eq!(
+        mismatch.cleanup_action,
+        CleanupAction::PreserveOnTargetMismatch
+    );
 }
 
 #[test]

@@ -138,7 +138,10 @@ fn isolated_refusals_with_otherwise_valid_consent() {
     });
     let out = evaluate_preflight(&inv, &base_req);
     assert_eq!(out.decision, Decision::Refuse);
-    assert!(out.reasons.contains(&ReasonCode::MultiExtentVolumeUnsupported));
+    assert!(
+        out.reasons
+            .contains(&ReasonCode::MultiExtentVolumeUnsupported)
+    );
 
     // 5. Linux bind mount alone (with valid consent)
     let mut inv = base_inventory();
@@ -211,7 +214,10 @@ fn zero_and_max_byte_counts_and_overflow_safety() {
     };
     let out = evaluate_preflight(&inv, &zero_req);
     assert_eq!(out.decision, Decision::Refuse);
-    assert_eq!(out.reasons, vec![ReasonCode::InsufficientFreeSpaceAfterReserve]);
+    assert_eq!(
+        out.reasons,
+        vec![ReasonCode::InsufficientFreeSpaceAfterReserve]
+    );
 
     // Maximum u64 reserve calculation never overflows
     assert_eq!(required_reserve_bytes(0), MIN_RESERVE_BYTES);
@@ -269,8 +275,8 @@ fn cancellation_after_corruption_and_ambiguous_cleanup() {
         mismatch_bytes: 16,
         findings: vec![Finding::DataMismatch],
     }
-        .evaluate()
-        .expect("valid summary");
+    .evaluate()
+    .expect("valid summary");
     assert_eq!(summary.verdict(), Verdict::Unsafe);
 
     let cleanup = evaluate_cleanup(&CleanupContext {
@@ -282,5 +288,8 @@ fn cancellation_after_corruption_and_ambiguous_cleanup() {
         observed_files: vec!["0001.h2w".to_string(), "user.txt".to_string()],
     });
     assert_eq!(cleanup.action_phase, ActionPhase::CleanupPreserve);
-    assert_eq!(cleanup.cleanup_action, CleanupAction::PreserveAmbiguousFiles);
+    assert_eq!(
+        cleanup.cleanup_action,
+        CleanupAction::PreserveAmbiguousFiles
+    );
 }

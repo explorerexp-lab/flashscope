@@ -1,12 +1,12 @@
 //! Pure safety policy evaluation rules for FS-005.
 //! Uses only `std` and `crate::summary::State`. No I/O, no OS calls, no verdict calculation.
 
-use crate::policy::types::{MAX_CONSENT_AGE_SECONDS, MIN_RESERVE_BYTES};
 use crate::policy::types::{
     ActionPhase, ActiveJob, CleanupAction, CleanupContext, Decision, InventorySnapshot,
     MappingKind, MediumRecord, PartitionRole, PolicyOperation, PolicyOutcome, PolicyRequest,
     ReasonCode, RuntimeEvent, SafetyClass, TargetSelector, VolumeRecord,
 };
+use crate::policy::types::{MAX_CONSENT_AGE_SECONDS, MIN_RESERVE_BYTES};
 use crate::summary::State;
 
 fn push_reason(reasons: &mut Vec<ReasonCode>, code: ReasonCode) {
@@ -396,7 +396,10 @@ pub fn evaluate_runtime_event(job: &ActiveJob, event: &RuntimeEvent) -> PolicyOu
             ActionPhase::ActiveStop,
             Decision::StopAndDrain,
             State::Interrupted,
-            vec![ReasonCode::DeviceEventsLost, ReasonCode::TopologyRescanRequired],
+            vec![
+                ReasonCode::DeviceEventsLost,
+                ReasonCode::TopologyRescanRequired,
+            ],
             CleanupAction::PreserveOnTargetMismatch,
         ),
         RuntimeEvent::LowSpaceDetected => PolicyOutcome::new(
@@ -447,7 +450,10 @@ pub fn evaluate_cleanup(ctx: &CleanupContext) -> PolicyOutcome {
         );
     }
 
-    let has_unrecorded = ctx.observed_files.iter().any(|f| !ctx.recorded_owned_files.contains(f));
+    let has_unrecorded = ctx
+        .observed_files
+        .iter()
+        .any(|f| !ctx.recorded_owned_files.contains(f));
     if has_unrecorded {
         return PolicyOutcome::new(
             ActionPhase::CleanupPreserve,
