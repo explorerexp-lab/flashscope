@@ -1,5 +1,18 @@
 [workspace]
-members = ["apps/cli", "crates/core"]
+members = [
+    "adapters/f3",
+    "adapters/fio",
+    "adapters/smartctl",
+    "apps/cli",
+    "crates/core",
+    "crates/fixtures",
+    "crates/history",
+    "crates/retention",
+    "crates/app",
+    "platform/linux",
+    "platform/macos",
+    "platform/windows",
+]
 resolver = "3"
 
 [workspace.package]
