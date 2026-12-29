@@ -36,6 +36,10 @@ name = "flashscope-platform-linux"
 version = "0.1.0-dev"
 
 [[package]]
+name = "flashscope-platform-macos"
+version = "0.1.0-dev"
+
+[[package]]
 name = "flashscope-platform-windows"
 version = "0.1.0-dev"
 

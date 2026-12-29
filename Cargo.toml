@@ -5,6 +5,7 @@ members = [
     "crates/fixtures",
     "crates/app",
     "platform/linux",
+    "platform/macos",
     "platform/windows",
 ]
 resolver = "3"
