@@ -104,9 +104,11 @@ fn t03_internal_sata_ssd_protected() {
     let mut tracker = SessionTracker::new();
     let out = discover_linux_topology(&InMemoryMetadataSource::new(snap), &mut tracker).unwrap();
     assert!(!out.safety["sda"].s2_eligible);
-    assert!(out.safety["sda"]
-        .flags
-        .contains(&SafetyFlag::InternalBusProtected));
+    assert!(
+        out.safety["sda"]
+            .flags
+            .contains(&SafetyFlag::InternalBusProtected)
+    );
 }
 
 #[test]
@@ -150,12 +152,16 @@ fn t04_internal_nvme_root_and_efi_protected() {
     };
     let mut tracker = SessionTracker::new();
     let out = discover_linux_topology(&InMemoryMetadataSource::new(snap), &mut tracker).unwrap();
-    assert!(out.safety["nvme0n1p1"]
-        .flags
-        .contains(&SafetyFlag::BootOrEfiStorage));
-    assert!(out.safety["nvme0n1p2"]
-        .flags
-        .contains(&SafetyFlag::RootFilesystemBacking));
+    assert!(
+        out.safety["nvme0n1p1"]
+            .flags
+            .contains(&SafetyFlag::BootOrEfiStorage)
+    );
+    assert!(
+        out.safety["nvme0n1p2"]
+            .flags
+            .contains(&SafetyFlag::RootFilesystemBacking)
+    );
 }
 
 #[test]
@@ -191,12 +197,16 @@ fn t05_active_swap_partition_protected() {
     };
     let mut tracker = SessionTracker::new();
     let out = discover_linux_topology(&InMemoryMetadataSource::new(snap), &mut tracker).unwrap();
-    assert!(out.safety["sdb1"]
-        .flags
-        .contains(&SafetyFlag::ActiveSwapDevice));
-    assert!(out.safety["sdb2"]
-        .flags
-        .contains(&SafetyFlag::ProtectedSiblingPartition));
+    assert!(
+        out.safety["sdb1"]
+            .flags
+            .contains(&SafetyFlag::ActiveSwapDevice)
+    );
+    assert!(
+        out.safety["sdb2"]
+            .flags
+            .contains(&SafetyFlag::ProtectedSiblingPartition)
+    );
     assert!(!out.safety["sdb2"].s2_eligible);
 }
 
@@ -224,12 +234,16 @@ fn t06_lvm_composite_and_shared_pool() {
     let mut tracker = SessionTracker::new();
     let out = discover_linux_topology(&InMemoryMetadataSource::new(snap), &mut tracker).unwrap();
     assert_eq!(out.topology.devices["dm-0"].kind, DeviceKind::Lvm);
-    assert!(out.safety["dm-0"]
-        .flags
-        .contains(&SafetyFlag::CompositeDevice));
-    assert!(out.safety["dm-0"]
-        .flags
-        .contains(&SafetyFlag::SharedAllocationPool));
+    assert!(
+        out.safety["dm-0"]
+            .flags
+            .contains(&SafetyFlag::CompositeDevice)
+    );
+    assert!(
+        out.safety["dm-0"]
+            .flags
+            .contains(&SafetyFlag::SharedAllocationPool)
+    );
 }
 
 #[test]
@@ -260,9 +274,11 @@ fn t07_md_raid_multiple_physical_leaves() {
         out.topology.devices["md0"].leaf_physical_disks,
         vec!["sdb".to_string(), "sdc".to_string()]
     );
-    assert!(out.safety["md0"]
-        .flags
-        .contains(&SafetyFlag::CompositeDevice));
+    assert!(
+        out.safety["md0"]
+            .flags
+            .contains(&SafetyFlag::CompositeDevice)
+    );
 }
 
 #[test]
@@ -289,9 +305,11 @@ fn t08_dm_crypt_luks_encrypted_mapping() {
     let mut tracker = SessionTracker::new();
     let out = discover_linux_topology(&InMemoryMetadataSource::new(snap), &mut tracker).unwrap();
     assert_eq!(out.topology.devices["dm-1"].kind, DeviceKind::DmCrypt);
-    assert!(out.safety["dm-1"]
-        .flags
-        .contains(&SafetyFlag::EncryptedMapping));
+    assert!(
+        out.safety["dm-1"]
+            .flags
+            .contains(&SafetyFlag::EncryptedMapping)
+    );
 }
 
 #[test]
@@ -319,9 +337,11 @@ fn t09_multipath_storage_composite() {
     let mut tracker = SessionTracker::new();
     let out = discover_linux_topology(&InMemoryMetadataSource::new(snap), &mut tracker).unwrap();
     assert_eq!(out.topology.devices["dm-2"].kind, DeviceKind::Multipath);
-    assert!(out.safety["dm-2"]
-        .flags
-        .contains(&SafetyFlag::CompositeDevice));
+    assert!(
+        out.safety["dm-2"]
+            .flags
+            .contains(&SafetyFlag::CompositeDevice)
+    );
 }
 
 #[test]
@@ -342,9 +362,11 @@ fn t10_loop_device_composite() {
     let mut tracker = SessionTracker::new();
     let out = discover_linux_topology(&InMemoryMetadataSource::new(snap), &mut tracker).unwrap();
     assert_eq!(out.topology.devices["loop0"].kind, DeviceKind::Loop);
-    assert!(out.safety["loop0"]
-        .flags
-        .contains(&SafetyFlag::UnknownOrIncompleteTopology));
+    assert!(
+        out.safety["loop0"]
+            .flags
+            .contains(&SafetyFlag::UnknownOrIncompleteTopology)
+    );
 }
 
 #[test]
@@ -360,10 +382,16 @@ fn t11_btrfs_subvolume_not_misclassified_as_bind_mount() {
     let out = discover_linux_topology(&InMemoryMetadataSource::new(snap), &mut tracker).unwrap();
     assert!(out.topology.mounts[0].is_subvolume_mount);
     assert!(!out.topology.mounts[0].is_bind_mount_alias);
-    assert!(!out.safety["sdb"].flags.contains(&SafetyFlag::BindMountAlias));
-    assert!(out.safety["sdb"]
-        .flags
-        .contains(&SafetyFlag::SharedAllocationPool));
+    assert!(
+        !out.safety["sdb"]
+            .flags
+            .contains(&SafetyFlag::BindMountAlias)
+    );
+    assert!(
+        out.safety["sdb"]
+            .flags
+            .contains(&SafetyFlag::SharedAllocationPool)
+    );
 }
 
 #[test]
@@ -377,10 +405,16 @@ fn t12_true_bind_mount_alias_detected() {
     let mut tracker = SessionTracker::new();
     let out = discover_linux_topology(&InMemoryMetadataSource::new(snap), &mut tracker).unwrap();
     assert!(out.topology.mounts.iter().all(|m| m.is_bind_mount_alias));
-    assert!(out.safety["sdb"].flags.contains(&SafetyFlag::BindMountAlias));
-    assert!(out.safety["sdb"]
-        .flags
-        .contains(&SafetyFlag::MultipleMountPoints));
+    assert!(
+        out.safety["sdb"]
+            .flags
+            .contains(&SafetyFlag::BindMountAlias)
+    );
+    assert!(
+        out.safety["sdb"]
+            .flags
+            .contains(&SafetyFlag::MultipleMountPoints)
+    );
 }
 
 #[test]
@@ -401,9 +435,11 @@ fn t13_mount_namespace_ambiguity_overlapping_mount_point() {
         TopologyAnomaly::MountNamespaceAmbiguity { mount_point, count }
             if mount_point == "/mnt/shared" && *count == 2
     )));
-    assert!(out.safety["sdb"]
-        .flags
-        .contains(&SafetyFlag::MountNamespaceAmbiguity));
+    assert!(
+        out.safety["sdb"]
+            .flags
+            .contains(&SafetyFlag::MountNamespaceAmbiguity)
+    );
 }
 
 #[test]
@@ -426,9 +462,11 @@ fn t14_unresolved_backing_slave_missing() {
     let mut tracker = SessionTracker::new();
     let out = discover_linux_topology(&InMemoryMetadataSource::new(snap), &mut tracker).unwrap();
     assert!(out.topology.devices["dm-9"].has_unresolved_backing);
-    assert!(out.safety["dm-9"]
-        .flags
-        .contains(&SafetyFlag::UnknownOrIncompleteTopology));
+    assert!(
+        out.safety["dm-9"]
+            .flags
+            .contains(&SafetyFlag::UnknownOrIncompleteTopology)
+    );
 }
 
 #[test]
@@ -463,9 +501,11 @@ fn t15_cyclic_slaves_graph_terminates_safely() {
     let mut tracker = SessionTracker::new();
     let out = discover_linux_topology(&InMemoryMetadataSource::new(snap), &mut tracker).unwrap();
     assert!(out.topology.devices["dm-0"].has_cycle);
-    assert!(out.safety["dm-0"]
-        .flags
-        .contains(&SafetyFlag::CyclicOrMalformedTopology));
+    assert!(
+        out.safety["dm-0"]
+            .flags
+            .contains(&SafetyFlag::CyclicOrMalformedTopology)
+    );
 }
 
 #[test]
@@ -482,9 +522,11 @@ fn t16_duplicate_serial_numbers_flagged() {
     let mut tracker = SessionTracker::new();
     let out = discover_linux_topology(&InMemoryMetadataSource::new(snap), &mut tracker).unwrap();
     assert!(out.topology.duplicate_serials.contains("SYNTH-DUP"));
-    assert!(out.safety["sdb"]
-        .flags
-        .contains(&SafetyFlag::AmbiguousIdentity));
+    assert!(
+        out.safety["sdb"]
+            .flags
+            .contains(&SafetyFlag::AmbiguousIdentity)
+    );
     assert!(!out.safety["sdb"].s2_eligible);
 }
 
@@ -498,9 +540,11 @@ fn t17_missing_serial_and_wwn_flagged() {
     };
     let mut tracker = SessionTracker::new();
     let out = discover_linux_topology(&InMemoryMetadataSource::new(snap), &mut tracker).unwrap();
-    assert!(out.safety["sdb"]
-        .flags
-        .contains(&SafetyFlag::AmbiguousIdentity));
+    assert!(
+        out.safety["sdb"]
+            .flags
+            .contains(&SafetyFlag::AmbiguousIdentity)
+    );
     assert!(!out.safety["sdb"].s2_eligible);
 }
 
@@ -517,9 +561,14 @@ fn t18_duplicate_major_minor_anomaly() {
     };
     let mut tracker = SessionTracker::new();
     let out = discover_linux_topology(&InMemoryMetadataSource::new(snap), &mut tracker).unwrap();
-    assert!(out.topology.anomalies.contains(&TopologyAnomaly::DuplicateMajorMinor(
-        MajorMinor { major: 8, minor: 16 }
-    )));
+    assert!(
+        out.topology
+            .anomalies
+            .contains(&TopologyAnomaly::DuplicateMajorMinor(MajorMinor {
+                major: 8,
+                minor: 16
+            }))
+    );
 }
 
 #[test]
@@ -552,8 +601,12 @@ fn t21_malformed_mountinfo_line_rejected() {
 
 #[test]
 fn t22_mountinfo_octal_unescaping() {
-    assert_eq!(unescape_mount_field("/mnt/synth\\040drive"), "/mnt/synth drive");
-    let parsed = parse_mountinfo("50 25 8:16 / /mnt/synth\\040drive rw - exfat /dev/sdb rw").unwrap();
+    assert_eq!(
+        unescape_mount_field("/mnt/synth\\040drive"),
+        "/mnt/synth drive"
+    );
+    let parsed =
+        parse_mountinfo("50 25 8:16 / /mnt/synth\\040drive rw - exfat /dev/sdb rw").unwrap();
     assert_eq!(parsed[0].mount_point, "/mnt/synth drive");
 }
 
@@ -569,7 +622,10 @@ fn t23_malformed_swap_line_rejected() {
 fn t24_empty_kname_rejected() {
     let mut raw = usb_disk("  ", "8:16", Some("SYNTH-EMPTY"));
     raw.kname = "   ".to_string();
-    assert_eq!(parse_sysfs_block(&raw), Err(ParseError::EmptyField("kname")));
+    assert_eq!(
+        parse_sysfs_block(&raw),
+        Err(ParseError::EmptyField("kname"))
+    );
 }
 
 #[test]
@@ -579,7 +635,10 @@ fn t25_hotplug_attach_remove_and_path_reuse() {
     tracker.apply_event(&LinuxDeviceEvent::Attached {
         kname: "sdb".to_string(),
         syspath: "/sys/bus/usb/1-1".to_string(),
-        dev: MajorMinor { major: 8, minor: 16 },
+        dev: MajorMinor {
+            major: 8,
+            minor: 16,
+        },
         serial: Some("SYNTH-A".to_string()),
     });
     let first_id = tracker.sessions()["sdb"].session_id.clone();
@@ -595,7 +654,10 @@ fn t25_hotplug_attach_remove_and_path_reuse() {
     tracker.apply_event(&LinuxDeviceEvent::PathReused {
         kname: "sdb".to_string(),
         new_syspath: "/sys/bus/usb/1-2".to_string(),
-        new_dev: MajorMinor { major: 8, minor: 32 },
+        new_dev: MajorMinor {
+            major: 8,
+            minor: 32,
+        },
     });
     assert_ne!(tracker.sessions()["sdb"].session_id, first_id);
     assert!(tracker.sessions()["sdb"].valid);
@@ -607,7 +669,10 @@ fn t26_hotplug_media_replacement_in_reader() {
     tracker.apply_event(&LinuxDeviceEvent::Attached {
         kname: "sdb".to_string(),
         syspath: "/sys/bus/usb/reader0".to_string(),
-        dev: MajorMinor { major: 8, minor: 16 },
+        dev: MajorMinor {
+            major: 8,
+            minor: 16,
+        },
         serial: Some("CARD-A".to_string()),
     });
     let old_sess = tracker.sessions()["sdb"].session_id.clone();
@@ -627,7 +692,10 @@ fn t27_events_lost_invalidates_all_sessions() {
     tracker.apply_event(&LinuxDeviceEvent::Attached {
         kname: "sdb".to_string(),
         syspath: "/sys/bus/usb/1-1".to_string(),
-        dev: MajorMinor { major: 8, minor: 16 },
+        dev: MajorMinor {
+            major: 8,
+            minor: 16,
+        },
         serial: Some("SYNTH-A".to_string()),
     });
     let snap = RawLinuxSnapshot {

@@ -31,10 +31,19 @@ pub enum DeviceKind {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum TopologyAnomaly {
     CyclicGraph(String),
-    UnresolvedBacking { node: String, missing_parent: String },
+    UnresolvedBacking {
+        node: String,
+        missing_parent: String,
+    },
     DuplicateMajorMinor(MajorMinor),
-    DuplicateSerial { serial: String, nodes: Vec<String> },
-    MountNamespaceAmbiguity { mount_point: String, count: usize },
+    DuplicateSerial {
+        serial: String,
+        nodes: Vec<String>,
+    },
+    MountNamespaceAmbiguity {
+        mount_point: String,
+        count: usize,
+    },
 }
 
 /// Mount classification derived from full mount-graph correlation (never field 4 alone).
