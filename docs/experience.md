@@ -2,7 +2,7 @@
 
 ## First executable target
 
-The following commands are acceptance examples for FS-004. They become available after implementation.
+FS-004 supports the following offline demonstrations.
 
 ```sh
 cargo run --locked -p flashscope-cli -- demo unknown --json

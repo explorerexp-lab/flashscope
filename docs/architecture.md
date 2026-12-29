@@ -54,3 +54,14 @@ Start with synthetic mappings. Follow with opt-in S0 lab comparison against the 
 `draft → planned → awaiting_consent → running → draining → finished`. Skip consent only for authorised non-intensive reads. Rejection ends before running. A finished job has one terminal state from the [contract](contracts.md). A crashed running job becomes interrupted at restart. A new attempt receives a new ID.
 
 Publish ordered events carrying job ID, sequence, monotonic elapsed duration, stage and cumulative counters. Duplicate sequence is idempotent. A gap invalidates completeness until reconciled. Persist terminal evidence before announcing success. Apply backpressure to progress updates, never discard findings. Separate physical jobs by parent and annotate shared-bus interference.
+
+## FS-006 offline supervisor
+
+The [application crate](../crates/app/src/lib.rs) models verification after simulated planning. It accepts synthetic parent IDs, unique job IDs and positive byte budgets. It cannot launch a device operation. The safety preflight remains a separate simulator. Real target validation and persistent storage are outside this milestone.
+
+- Start a run with a fresh job ID. A second job on that parent is blocked through draining. Other parents can run independently.
+- Send cumulative progress beginning at sequence 1 with nondecreasing elapsed milliseconds. An identical replay has no effect. A conflicting duplicate, gap, clock regression, overflow or excessive coverage interrupts the stream. Invalid events consume no sequence number. Acknowledge termination at the next expected sequence.
+- End declares producer completion. Only a subsequent Drained signal finalises the result. During draining, progress represents acknowledgements for outstanding work only. Confirmed mismatches survive cancellation. The core computes verdicts.
+- Checkpoints are in-memory snapshots for fault injection. Restore only after simulated worker termination. Unfinished jobs become interrupted, including jobs awaiting final acknowledgement. A real process crash loses memory. Durable recovery requires the future history store.
+
+Run `cargo test --locked -p flashscope-app` for the [supervisor scenarios](../crates/app/tests/supervisor.rs).
