@@ -637,3 +637,38 @@ fn t36_event_loss_invalidates_sessions_and_blocks_s2() {
     }
     assert!(discover_windows_topology(&FailingSource, &mut tracker).is_err());
 }
+
+#[test]
+fn t37_extent_exceeding_disk_size_flagged() {
+    let mut snap = base_snapshot();
+    snap.volumes[1].extents[0].extent_length = 70_000_000_000;
+    let mut tracker = WindowsSessionTracker::new();
+    let out = discover_windows_topology(&InMemoryWindowsSource::new(snap), &mut tracker).unwrap();
+    assert!(out
+        .topology
+        .anomalies
+        .iter()
+        .any(|a| matches!(a, WindowsAnomaly::ExtentExceedsDiskSize { disk_number: 1, .. })));
+    assert!(out.safety[GUID_EXT]
+        .flags
+        .contains(&WindowsSafetyFlag::UnknownOrIncompleteTopology));
+    assert!(!out.safety[GUID_EXT].s2_eligible);
+}
+
+#[test]
+fn t38_folder_mount_boundary_does_not_false_match_prefix() {
+    let mut snap = base_snapshot();
+    snap.volumes[0].mount_paths = vec![r"C:\Mount".to_string()];
+    snap.windows_system_root = r"C:\Mount2\Windows".to_string();
+    snap.pagefile_paths.clear();
+    let mut tracker = WindowsSessionTracker::new();
+    let out = discover_windows_topology(&InMemoryWindowsSource::new(snap), &mut tracker).unwrap();
+    assert!(!out.safety[GUID_SYS]
+        .flags
+        .contains(&WindowsSafetyFlag::WindowsSystemVolume));
+    assert!(out
+        .topology
+        .anomalies
+        .iter()
+        .any(|a| matches!(a, WindowsAnomaly::UnresolvedSystemRoot(_))));
+}

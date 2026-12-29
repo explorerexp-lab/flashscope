@@ -17,6 +17,12 @@ pub enum WindowsAnomaly {
     UnresolvedSystemRoot(String),
     UnresolvedPagefile(String),
     ConflictingMountAlias { mount_path: String, count: usize },
+    ExtentExceedsDiskSize {
+        volume_guid: String,
+        disk_number: u32,
+        end_offset: u64,
+        disk_size_bytes: u64,
+    },
 }
 
 /// Resolved Windows volume with physical disk ancestry and dynamic OS-role bindings.
@@ -208,6 +214,16 @@ pub fn resolve_topology(snapshot: &ParsedWindowsSnapshot) -> WindowsTopology {
                 });
                 continue;
             };
+
+            if disk.raw.size_bytes > 0 && ext.end_offset > disk.raw.size_bytes {
+                has_unresolved_backing = true;
+                anomalies.push(WindowsAnomaly::ExtentExceedsDiskSize {
+                    volume_guid: v.canonical_guid.clone(),
+                    disk_number: ext.disk_number,
+                    end_offset: ext.end_offset,
+                    disk_size_bytes: disk.raw.size_bytes,
+                });
+            }
 
             if disk.bus == BusType::Virtual || disk.bus == BusType::FileBackedVirtual || disk.raw.is_virtual_disk {
                 uses_virtual_disk = true;
