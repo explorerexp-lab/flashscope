@@ -1,0 +1,95 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "FlashScope summary v1 structural contract",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "source",
+    "operation",
+    "state",
+    "reported_bytes",
+    "planned_bytes",
+    "verified_bytes",
+    "mismatch_bytes",
+    "findings",
+    "verdict"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "integer",
+      "const": 1
+    },
+    "source": {
+      "enum": [
+        "fixture",
+        "observed"
+      ]
+    },
+    "operation": {
+      "enum": [
+        "inspect",
+        "verify"
+      ]
+    },
+    "state": {
+      "enum": [
+        "completed",
+        "cancelled",
+        "failed",
+        "interrupted",
+        "refused"
+      ]
+    },
+    "reported_bytes": {
+      "$ref": "#/$defs/optional"
+    },
+    "planned_bytes": {
+      "$ref": "#/$defs/optional"
+    },
+    "verified_bytes": {
+      "$ref": "#/$defs/bytes"
+    },
+    "mismatch_bytes": {
+      "$ref": "#/$defs/bytes"
+    },
+    "findings": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "telemetry_unavailable",
+          "data_mismatch",
+          "address_alias",
+          "read_error",
+          "missing_payload"
+        ]
+      }
+    },
+    "verdict": {
+      "enum": [
+        "unsafe",
+        "attention",
+        "incomplete",
+        "unknown",
+        "passed_scope"
+      ]
+    }
+  },
+  "$defs": {
+    "bytes": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]{0,19})$"
+    },
+    "optional": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "$ref": "#/$defs/bytes"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "source": "fixture",
+  "operation": "verify",
+  "state": "completed",
+  "reported_bytes": "64000000000",
+  "planned_bytes": "1073741824",
+  "verified_bytes": "0",
+  "mismatch_bytes": "0",
+  "findings": [
+    "address_alias"
+  ],
+  "verdict": "unsafe"
+}

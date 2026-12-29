@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "source": "fixture",
+  "operation": "inspect",
+  "state": "completed",
+  "reported_bytes": "64000000000",
+  "planned_bytes": null,
+  "verified_bytes": "0",
+  "mismatch_bytes": "0",
+  "findings": [
+    "telemetry_unavailable"
+  ],
+  "verdict": "unknown"
+}
