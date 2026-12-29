@@ -1,0 +1,36 @@
+name: Workspace checks
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - name: Check documentation and fixtures
+        shell: bash
+        run: |
+          if [[ "$RUNNER_OS" == "Windows" ]]; then
+            python scripts/check.py
+          else
+            python3 scripts/check.py
+          fi
+      - name: Prepare stable Rust
+        run: rustup toolchain install stable --profile minimal --component rustfmt,clippy
+      - run: rustc +stable --version
+      - run: cargo +stable fmt --all -- --check
+      - run: cargo +stable check --workspace --locked
+      - run: cargo +stable clippy --workspace --all-targets --locked -- -D warnings
+      - run: cargo +stable test --workspace --locked

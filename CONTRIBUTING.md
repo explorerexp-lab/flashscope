@@ -4,7 +4,7 @@ The maintainer must confirm licensing and a private disclosure channel before in
 
 ## Development loop
 
-Use stable Rust with Cargo, rustfmt and Clippy from FS-001 onward. Record the tested toolchain in the first PR. Use the committed workspace lockfile for applications. The documentation checker uses only Python's standard library.
+Use stable Rust with Cargo, rustfmt and Clippy from FS-001 onward. The bootstrap was tested with Rust 1.101.0 (edition 2024) on macOS arm64. CI uses stable Rust on Ubuntu, macOS and Windows. Use the committed workspace lockfile for applications. The documentation checker uses only Python's standard library.
 
 ```sh
 python3 scripts/check.py
@@ -14,7 +14,7 @@ cargo clippy --workspace --all-targets --locked -- -D warnings
 cargo test --workspace --locked
 ```
 
-Only the first command applies to the documentation snapshot. Run from the root. No administrator privileges or attached drives are required. Use mocked clocks, generated identifiers and private temporary directories. Do not change a user's global toolchain settings.
+Run from the root. No administrator privileges or attached drives are required. Use mocked clocks, generated identifiers and private temporary directories. Do not change a user's global toolchain settings.
 
 ## Review
 

@@ -6,13 +6,22 @@ FlashScope is a planned offline storage diagnostic tool for Windows, macOS and L
 
 A report should tell you how much data survived verification, what failed, what remains unknown and which next step makes sense. A capacity test cannot certify a brand or predict remaining life.
 
-**Foundation specification 0.1.0 · pre-implementation.** This repository contains design documents, synthetic examples and documentation checks. There is no working drive utility yet. No platform is certified.
+**Development build 0.1.0-dev.** The CLI supports help and version output only. It does not enumerate or access drives. Diagnostics remain in design.
+
+With stable Rust installed, run from the repository root.
+
+```sh
+cargo run --locked -p flashscope-cli -- --version
+cargo run --locked -p flashscope-cli -- --help
+```
+
+Unsupported commands print usage to stderr and exit with status 2. See [contribution checks](CONTRIBUTING.md) for the full test suite.
 
 ## Start here
 
 1. Read [agent instructions](AGENTS.md) and the [safety policy](docs/safety.md).
 2. Run `python3 scripts/check.py` from the repository root with Python 3.9+ (Windows users can use `py -3 scripts/check.py`).
-3. Open [implementation tickets](docs/backlog.md). Start with FS-001. The first milestone runs entirely on fixtures.
+3. Open [implementation tickets](docs/backlog.md). FS-002 follows the workspace bootstrap. The first milestone runs entirely on fixtures.
 4. Compare the [sample inspection](fixtures/unknown.json) with the [verification failure](fixtures/corruption.json). These are invented examples.
 
 ## Engineering handbook

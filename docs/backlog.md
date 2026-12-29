@@ -1,6 +1,6 @@
 # Implementation tickets
 
-Initial snapshot. All tickets are open. Only FS-001 is ready. Track assignments and completion in GitHub issues or the current PR list. Link merged work before starting dependants. Use one ticket per PR. Ticket dependencies establish order, not authorisation to access hardware.
+FS-001 bootstraps the workspace. Start FS-002 once FS-001 merges. Track assignments and completion in GitHub issues or the current PR list. Link merged work before starting dependants. Use one ticket per PR. Ticket dependencies establish order, not authorisation to access hardware.
 
 ## M0 · Offline demonstration
 
