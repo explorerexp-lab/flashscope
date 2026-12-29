@@ -451,10 +451,7 @@ pub fn evaluate_cleanup(ctx: &CleanupContext) -> PolicyOutcome {
         );
     }
 
-    let has_unrecorded = ctx
-        .observed_files
-        .iter()
-        .any(|f| !ctx.recorded_owned_files.contains(f));
+    let has_unrecorded = ctx.observed_files.iter().any(|f| !ctx.recorded_owned_files.contains(f));
     if has_unrecorded {
         return PolicyOutcome::new(
             ActionPhase::CleanupPreserve,

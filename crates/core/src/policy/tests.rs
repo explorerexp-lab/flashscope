@@ -460,10 +460,7 @@ fn sc_016_insufficient_space() {
     };
     let out = evaluate_preflight(&inv, &req);
     assert_eq!(out.decision, Decision::Refuse);
-    assert_eq!(
-        out.reasons,
-        vec![ReasonCode::InsufficientFreeSpaceAfterReserve]
-    );
+    assert_eq!(out.reasons, vec![ReasonCode::InsufficientFreeSpaceAfterReserve]);
 }
 
 #[test]
