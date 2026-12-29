@@ -692,7 +692,10 @@ fn consent_expiry_and_generation_boundaries() {
 
     let mut at_limit = valid_consent();
     at_limit.age_seconds = MAX_CONSENT_AGE_SECONDS;
-    assert_eq!(eval_with(&at_limit).decision, Decision::Allow);
+    assert_eq!(
+        eval_with(&at_limit).reasons,
+        vec![ReasonCode::ConsentExpired]
+    );
 
     let mut expired = valid_consent();
     expired.age_seconds = MAX_CONSENT_AGE_SECONDS + 1;

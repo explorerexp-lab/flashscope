@@ -177,7 +177,7 @@ fn consent_expiry_boundaries_before_at_and_after() {
 
     for (age, expected_decision) in [
         (MAX_CONSENT_AGE_SECONDS - 1, Decision::Allow),
-        (MAX_CONSENT_AGE_SECONDS, Decision::Allow),
+        (MAX_CONSENT_AGE_SECONDS, Decision::Refuse),
         (MAX_CONSENT_AGE_SECONDS + 1, Decision::Refuse),
     ] {
         let mut consent = base_consent();
@@ -197,6 +197,23 @@ fn consent_expiry_boundaries_before_at_and_after() {
             assert_eq!(out.reasons, vec![ReasonCode::ConsentExpired]);
         }
     }
+}
+
+#[test]
+fn unresolved_target_still_reports_expired_consent() {
+    let inv = base_inventory();
+    let mut consent = base_consent();
+    consent.age_seconds = MAX_CONSENT_AGE_SECONDS;
+    let request = PolicyRequest {
+        safety_class: SafetyClass::S2,
+        operation: PolicyOperation::Verify,
+        target: TargetSelector::VolumeId("absent"),
+        planned_bytes: Some(1_073_741_824),
+        consent: Some(&consent),
+    };
+    let out = evaluate_preflight(&inv, &request);
+    assert_eq!(out.decision, Decision::Refuse);
+    assert!(out.reasons.contains(&ReasonCode::ConsentExpired));
 }
 
 #[test]

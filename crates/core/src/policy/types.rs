@@ -6,7 +6,7 @@ use crate::summary::State;
 /// 256 MiB minimum reserve required by `docs/methods.md` (V01 step 1).
 pub const MIN_RESERVE_BYTES: u64 = 256 * 1024 * 1024;
 
-/// Maximum age in monotonic seconds for ephemeral S2 consent (`docs/safety.md` step 4).
+/// Exclusive age limit in monotonic seconds for ephemeral S2 consent (`docs/safety.md` step 4).
 pub const MAX_CONSENT_AGE_SECONDS: u64 = 60;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

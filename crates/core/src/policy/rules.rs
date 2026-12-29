@@ -329,7 +329,7 @@ fn evaluate_space_and_consent(
             if !consent.single_use_remaining {
                 push_reason(reasons, ReasonCode::MissingExplicitConsent);
             }
-            if consent.age_seconds > MAX_CONSENT_AGE_SECONDS {
+            if consent.age_seconds >= MAX_CONSENT_AGE_SECONDS {
                 push_reason(reasons, ReasonCode::ConsentExpired);
             }
             if consent.session_id != medium.session_id || consent.generation != medium.generation {
@@ -346,7 +346,7 @@ fn evaluate_consent_without_medium(request: &PolicyRequest<'_>, reasons: &mut Ve
             if !consent.single_use_remaining {
                 push_reason(reasons, ReasonCode::MissingExplicitConsent);
             }
-            if consent.age_seconds > MAX_CONSENT_AGE_SECONDS {
+            if consent.age_seconds >= MAX_CONSENT_AGE_SECONDS {
                 push_reason(reasons, ReasonCode::ConsentExpired);
             }
         }
