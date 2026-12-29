@@ -1,5 +1,6 @@
 [workspace]
 members = [
+    "adapters/smartctl",
     "apps/cli",
     "crates/core",
     "crates/fixtures",
