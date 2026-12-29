@@ -3,10 +3,10 @@
 
 use flashscope_core::policy::{
     ActionPhase, ActiveJob, CleanupAction, CleanupContext, ConsentRecord, Decision,
-    InventorySnapshot, MAX_CONSENT_AGE_SECONDS, MIN_RESERVE_BYTES, MappingKind, MappingRecord,
-    MediumRecord, PartitionRecord, PartitionRole, Platform, PolicyOperation, PolicyRequest,
-    ReasonCode, RuntimeEvent, SafetyClass, TargetSelector, VolumeRecord, evaluate_cleanup,
-    evaluate_preflight, evaluate_runtime_event, required_reserve_bytes,
+    evaluate_cleanup, evaluate_preflight, evaluate_runtime_event, InventorySnapshot, MappingKind,
+    MappingRecord, MAX_CONSENT_AGE_SECONDS, MediumRecord, MIN_RESERVE_BYTES, PartitionRecord,
+    PartitionRole, Platform, PolicyOperation, PolicyRequest, ReasonCode, required_reserve_bytes,
+    RuntimeEvent, SafetyClass, TargetSelector, VolumeRecord,
 };
 use flashscope_core::summary::{Evidence, Finding, Operation, Source, State, Verdict};
 

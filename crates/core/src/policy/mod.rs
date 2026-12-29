@@ -10,8 +10,8 @@ pub use rules::{
 };
 pub use types::{
     ActionPhase, ActiveJob, CleanupAction, CleanupContext, ConsentRecord, Decision,
-    InventorySnapshot, MAX_CONSENT_AGE_SECONDS, MIN_RESERVE_BYTES, MappingKind, MappingRecord,
-    MediumRecord, PartitionRecord, PartitionRole, Platform, PolicyOperation, PolicyOutcome,
+    InventorySnapshot, MappingKind, MappingRecord, MAX_CONSENT_AGE_SECONDS, MediumRecord,
+    MIN_RESERVE_BYTES, PartitionRecord, PartitionRole, Platform, PolicyOperation, PolicyOutcome,
     PolicyRequest, ReasonCode, RuntimeEvent, SafetyClass, TargetSelector, VolumeRecord,
 };
 
