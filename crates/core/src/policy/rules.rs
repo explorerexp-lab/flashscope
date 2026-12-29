@@ -397,10 +397,7 @@ pub fn evaluate_runtime_event(job: &ActiveJob, event: &RuntimeEvent) -> PolicyOu
             ActionPhase::ActiveStop,
             Decision::StopAndDrain,
             State::Interrupted,
-            vec![
-                ReasonCode::DeviceEventsLost,
-                ReasonCode::TopologyRescanRequired,
-            ],
+            vec![ReasonCode::DeviceEventsLost, ReasonCode::TopologyRescanRequired],
             CleanupAction::PreserveOnTargetMismatch,
         ),
         RuntimeEvent::LowSpaceDetected => PolicyOutcome::new(
