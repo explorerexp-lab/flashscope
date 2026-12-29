@@ -8,7 +8,7 @@
 
 ### 2. Physical Disk Mapping (`DeviceIoControl`)
 - **`IOCTL_VOLUME_GET_VOLUME_DISK_EXTENTS`** (`winioctl.h` / `ntddvol.h`): Sent to a volume handle (e.g., `\\.\E:` or `\\?\Volume{GUID}` without trailing backslash) to retrieve `VOLUME_DISK_EXTENTS` (`NumberOfDiskExtents` and an array of `DISK_EXTENT` structs containing `DiskNumber`, `StartingOffset`, and `ExtentLength`).
-  - If `NumberOfDiskExtents > 1`, the volume spans multiple physical disks (multi-extent / dynamic disk / Storage Spaces) and must be blocked for S2 per [the safety policy](../../safety.md).
+  - If `NumberOfDiskExtents > 1`, the volume has multiple extents, possibly on the same disk, (multi-extent / dynamic disk / Storage Spaces) and must be blocked for S2 per [the safety policy](../../safety.md).
 - **`IOCTL_STORAGE_QUERY_PROPERTY`** (`winioctl.h`): Queries `STORAGE_PROPERTY_QUERY` (`StorageDeviceProperty` -> `STORAGE_DEVICE_DESCRIPTOR`, `StorageAdapterProperty`, `StorageDeviceUniqueIdProperty`). Can be issued to a physical disk handle (`\\.\PhysicalDriveN`) or forwarded through a volume handle to obtain `BusType` (e.g., `BusTypeUsb`, `BusTypeNvme`, `BusTypeSata`), `VendorId`, `ProductId`, `SerialNumber`, and `RemovableMedia`.
 
 ### 3. SetupAPI & Configuration Manager Hotplug (`CM_Register_Notification`)
@@ -35,3 +35,5 @@
 2. **Detect Storage Spaces explicitly:** Check both `BusType == BusTypeSpaces` and `Root\Microsoft\Windows\Storage` (`MSFT_VirtualDisk`) so Storage Spaces are classified as composite (`inspection-only` / S2 blocked).
 3. **Use `CM_Register_Notification`:** Avoid legacy `RegisterDeviceNotification` (`HWND`-coupled) so the adapter stays UI-independent.
 4. **Reject reparse points / folder mounts for S2:** Verify `GetFileAttributesW` (`FILE_ATTRIBUTE_REPARSE_POINT`) and Volume GUID ancestry before S2 directory creation.
+
+Resolve the running Windows directory via `GetSystemWindowsDirectoryW`, then map its containing volume to all backing extents. Never assume a drive letter. Resolve boot, recovery and paging storage separately. Unknown mappings block S2.

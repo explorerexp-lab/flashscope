@@ -38,3 +38,5 @@
 2. **Block shared APFS containers for S2:** Count all `AppleAPFSVolume` siblings under the parent `AppleAPFSContainer` and check for local snapshots; any container with `> 1` volume or protected roles (`System`, `Data`, `Recovery`, `VM`, `Preboot`) blocks S2.
 3. **Treat missing USB SMART as normal `telemetry_unavailable`:** Never infer drive failure or bridge-guess via legacy KEXTs on macOS.
 4. **Bind sessions to `IOMedia` registry entry ID + `DADisk` UUID:** Never rely on `/dev/diskN` or `/Volumes/<Name>` alone across card swaps.
+
+FlashScope must not require disabling platform protections or enabling legacy kernel extensions to obtain telemetry. Treat unsupported combinations as unavailable.

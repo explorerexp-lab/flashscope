@@ -34,7 +34,7 @@ Edges carry `observation_source` (e.g., `sysfs`, `udev`, `iokit`, `disk_arbitrat
 ### 3. Protected System, Boot, and Sibling Storage
 - **Verified fact:** External drives can host active OS boots (macOS external USB4/Thunderbolt boot, Windows To Go / Linux external root), and internal-bus SD readers may appear on PCIe/ACPI buses.
 - **Design:**
-  - Compute `is_system` and `is_boot` from **mount and role evidence** (e.g., backing `/`, `C:\`, `/System/Volumes/Data`, `/boot/efi`, swap, `Recovery`, `Preboot`, `VM`) in addition to bus flags.
+  - Compute `is_system` and `is_boot` from **mount and role evidence** (e.g., backing `/`, the actual Windows directory volume, `/System/Volumes/Data`, `/boot/efi`, swap, `Recovery`, `Preboot`, `VM`) in addition to bus flags.
   - Propagate protection **upward and downward** through `PhysicalMedium` and `MappingOrContainer`: if *any* child partition, APFS container sibling, or backing extent is protected, the entire physical medium is ineligible for S2.
 
 ### 4. Composite, Encrypted, and Bind-Mounted Volumes

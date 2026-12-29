@@ -44,5 +44,5 @@
 
 1. **Make `sysfs` + `/proc/self/mountinfo` + `udev` the primary discovery path:** Do not require `UDisks2` as a hard dependency; treat `UDisks2` as optional enrichment when available.
 2. **Walk `slaves/` recursively to leaf physical disks:** Any volume with `> 1` leaf physical disk, `dm/uuid` starting with `CRYPT-` or `LVM-`, or `md/` backing must be marked composite/encrypted (`S2` blocked).
-3. **Inspect `mountinfo` field 4 (`root`) and `major:minor`:** Reject any mount where `root != "/"` (bind mount) or where multiple mounts share the target path / `major:minor` with a protected OS directory.
+3. **Resolve the mount graph.** Field 4 describes the filesystem root exposed by this mount. A whole-filesystem bind can also show `/`, and a subvolume can show another root. Check mount IDs, parents, root, device numbers and protected aliases in the current namespace. Deny S2 if the relationship remains uncertain.
 4. **Handle `udev` `ENOBUFS` explicitly:** Map monitor receive errors to `DeviceEventsLost` and trigger a full `sysfs` rescan with incremented generation.

@@ -29,3 +29,9 @@
 - `objc2` / `objc2-disk-arbitration` (`MIT OR Apache-2.0`): https://github.com/madsmtm/objc2
 - `core-foundation-rs` (`MIT OR Apache-2.0`): https://github.com/servo/core-foundation-rs
 - `io-kit-sys` (`MIT OR Apache-2.0`): https://github.com/icholy/io-kit-sys
+
+## Safety review sources
+
+- [Windows directory resolution](https://learn.microsoft.com/en-us/windows/win32/api/sysinfoapi/nf-sysinfoapi-getsystemwindowsdirectoryw)
+- [Linux mount fields](https://www.man7.org/linux/man-pages/man5/proc_pid_mountinfo.5.html)
+- [Apple kernel extension security](https://support.apple.com/en-ie/guide/security-pdf/sec8e454101b/web)
