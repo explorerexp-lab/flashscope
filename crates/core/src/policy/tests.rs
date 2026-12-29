@@ -722,8 +722,8 @@ fn cancellation_after_corruption_preserves_unsafe_verdict_in_summary() {
         mismatch_bytes: 1,
         findings: vec![Finding::DataMismatch],
     }
-    .evaluate()
-    .expect("valid cancelled-with-mismatch evidence");
+        .evaluate()
+        .expect("valid cancelled-with-mismatch evidence");
     assert_eq!(summary.verdict(), Verdict::Unsafe);
 }
 
