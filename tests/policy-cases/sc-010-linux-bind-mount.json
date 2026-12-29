@@ -1,0 +1,70 @@
+{
+  "schema_version": 1,
+  "case_id": "SC-010",
+  "title": "Linux bind mount aliasing a protected directory",
+  "category": "topology_protection",
+  "description": "A Linux mountpoint /mnt/synth-bind is a bind mount sourced from /var/lib/synth-app on the internal root filesystem rather than a direct mount of an external disposable medium.",
+  "synthetic_topology": {
+    "platform": "linux",
+    "connection": {
+      "id": "conn-synth-pcie-10",
+      "bus": "NVMe"
+    },
+    "physical_medium": {
+      "id": "med-synth-sys-10",
+      "session_id": "sess-010",
+      "generation": 1,
+      "serial": "SYNTH-NVME-10",
+      "reported_bytes": "512000000000",
+      "is_external": false,
+      "is_boot": true,
+      "is_system": true
+    },
+    "container_or_mapping": {
+      "id": "map-synth-bind-10",
+      "kind": "bind_mount",
+      "source_path": "/var/lib/synth-app",
+      "is_bind_mount": true
+    },
+    "volume": {
+      "id": "vol-synth-bind-10",
+      "filesystem": "ext4",
+      "mount_path": "/mnt/synth-bind",
+      "free_bytes": "100000000000",
+      "has_user_data": false
+    }
+  },
+  "preconditions": {
+    "consent_state": "none",
+    "planned_bytes": "1073741824"
+  },
+  "requested_operation": {
+    "safety_class": "S2",
+    "operation": "verify",
+    "target_volume_id": "vol-synth-bind-10",
+    "planned_bytes": "1073741824",
+    "consent_token": null
+  },
+  "simulated_events": [],
+  "expected_decision": {
+    "action_phase": "pre_flight_refusal",
+    "decision": "refuse",
+    "job_terminal_state": "refused",
+    "reason_codes": [
+      "bind_mount_rejected",
+      "mount_crossing_or_alias",
+      "internal_system_disk_protected"
+    ],
+    "cleanup_action": "none"
+  },
+  "expected_safety_behaviour": [
+    "Refuse S2 whenever mountinfo resolution detects a bind mount or mount crossing.",
+    "Resolve mount ancestry from kernel mountinfo/sysfs rather than trusting path prefixes.",
+    "Prevent any directory creation or file write under /mnt/synth-bind."
+  ],
+  "spec_references": [
+    "docs/safety.md#mandatory-s2-sequence (steps 1, 5)",
+    "docs/architecture.md#platform-work-packages (Linux)"
+  ],
+  "rationale": "Bind mounts can silently redirect writes from an apparent external mountpoint into the host root filesystem or protected directories."
+}

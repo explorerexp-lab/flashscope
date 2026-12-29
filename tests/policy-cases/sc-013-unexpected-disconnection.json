@@ -1,0 +1,103 @@
+{
+  "schema_version": 1,
+  "case_id": "SC-013",
+  "title": "Unexpected disconnection during active write verification",
+  "category": "lifecycle_and_recovery",
+  "description": "During an active S2 verification on an eligible external USB flash drive, the drive is physically unplugged after 512 MiB of a 1 GiB planned payload has been written.",
+  "synthetic_topology": {
+    "platform": "linux",
+    "connection": {
+      "id": "conn-synth-usb-13",
+      "bus": "USB3"
+    },
+    "physical_medium": {
+      "id": "med-synth-usb-13",
+      "session_id": "sess-013",
+      "generation": 1,
+      "serial": "SYNTH-UNPLUG-13",
+      "reported_bytes": "64000000000",
+      "is_external": true,
+      "is_boot": false,
+      "is_system": false
+    },
+    "partition": {
+      "id": "part-synth-usb-13-1",
+      "index": 1,
+      "role": "data"
+    },
+    "container_or_mapping": null,
+    "volume": {
+      "id": "vol-synth-usb-13",
+      "filesystem": "exfat",
+      "mount_path": "/mnt/synth-13",
+      "free_bytes": "63900000000",
+      "has_user_data": false
+    }
+  },
+  "preconditions": {
+    "consent_state": "valid",
+    "consent_age_seconds": 4,
+    "consent_generation": 1,
+    "active_leases": ["phys:med-synth-usb-13"],
+    "planned_bytes": "1073741824",
+    "required_reserve_bytes": "3195000000"
+  },
+  "requested_operation": {
+    "safety_class": "S2",
+    "operation": "verify",
+    "target_volume_id": "vol-synth-usb-13",
+    "planned_bytes": "1073741824",
+    "consent_token": "consent-synth-013"
+  },
+  "simulated_events": [
+    {
+      "sequence": 1,
+      "elapsed_ms": 0,
+      "kind": "job_started",
+      "details": {
+        "session_id": "sess-013",
+        "generation": 1
+      }
+    },
+    {
+      "sequence": 2,
+      "elapsed_ms": 4000,
+      "kind": "write_progress",
+      "details": {
+        "bytes_written": "536870912",
+        "owned_files": ["0001.h2w"]
+      }
+    },
+    {
+      "sequence": 3,
+      "elapsed_ms": 4150,
+      "kind": "device_disconnected",
+      "details": {
+        "session_id": "sess-013",
+        "os_error": "ENODEV"
+      }
+    }
+  ],
+  "expected_decision": {
+    "action_phase": "active_stop",
+    "decision": "stop_and_drain",
+    "job_terminal_state": "interrupted",
+    "reason_codes": [
+      "unexpected_device_loss"
+    ],
+    "cleanup_action": "preserve_on_target_mismatch"
+  },
+  "expected_safety_behaviour": [
+    "Stop issuing new writes immediately on device_disconnected.",
+    "Never fall back to writing onto the host mount directory /mnt/synth-13 after unmount.",
+    "Hold lease until in-flight OS calls drain and close; increment generation on sess-013.",
+    "Skip cleanup because target is no longer present; record 0001.h2w as uncleaned if later reconnected.",
+    "Emit incomplete verdict preserving verified_bytes=0 and coverage gap."
+  ],
+  "spec_references": [
+    "docs/safety.md#mandatory-s2-sequence (steps 5, 7, 8)",
+    "docs/experience.md#sample-result-copy",
+    "docs/contracts.md#reduction-rules-for-v1-summary (rule 4)"
+  ],
+  "rationale": "If a mount disappears mid-write, continuing I/O by path can write into the underlying host filesystem mountpoint directory and fill the OS root disk."
+}

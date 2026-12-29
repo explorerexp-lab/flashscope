@@ -1,0 +1,71 @@
+{
+  "schema_version": 1,
+  "case_id": "SC-016",
+  "title": "Insufficient available space after reserve calculation",
+  "category": "consent_and_lease",
+  "description": "An eligible 2 GiB external USB stick has 1,073,741,824 bytes (1 GiB) free. The operator requests a 1 GiB planned verification write, which leaves zero headroom and violates the mandatory reserve of max(256 MiB, 5% of free bytes).",
+  "synthetic_topology": {
+    "platform": "macos",
+    "connection": {
+      "id": "conn-synth-usb-16",
+      "bus": "USB2"
+    },
+    "physical_medium": {
+      "id": "med-synth-space-16",
+      "session_id": "sess-016",
+      "generation": 1,
+      "serial": "SYNTH-SPACE-16",
+      "reported_bytes": "2000000000",
+      "is_external": true,
+      "is_boot": false,
+      "is_system": false
+    },
+    "partition": {
+      "id": "part-synth-space-16-1",
+      "index": 1,
+      "role": "data"
+    },
+    "container_or_mapping": null,
+    "volume": {
+      "id": "vol-synth-space-16",
+      "filesystem": "fat32",
+      "mount_path": "/Volumes/SYNTH_16",
+      "free_bytes": "1073741824",
+      "has_user_data": false
+    }
+  },
+  "preconditions": {
+    "consent_state": "none",
+    "planned_bytes": "1073741824",
+    "required_reserve_bytes": "268435456",
+    "max_allowed_plan_bytes": "805306368"
+  },
+  "requested_operation": {
+    "safety_class": "S2",
+    "operation": "verify",
+    "target_volume_id": "vol-synth-space-16",
+    "planned_bytes": "1073741824",
+    "consent_token": null
+  },
+  "simulated_events": [],
+  "expected_decision": {
+    "action_phase": "pre_flight_refusal",
+    "decision": "refuse",
+    "job_terminal_state": "refused",
+    "reason_codes": [
+      "insufficient_free_space_after_reserve"
+    ],
+    "cleanup_action": "none"
+  },
+  "expected_safety_behaviour": [
+    "Compute reserve as max(256 MiB, ceil(0.05 * free_bytes)) = 268,435,456 bytes.",
+    "Refuse the 1 GiB plan because free_bytes - reserve (805,306,368) < planned_bytes (1,073,741,824).",
+    "Suggest a reduced bounded plan <= 805,306,368 bytes instead of starting and hitting ENOSPC."
+  ],
+  "spec_references": [
+    "docs/safety.md#mandatory-s2-sequence (step 2)",
+    "docs/methods.md#v01-available-space-verification (step 1)",
+    "docs/testing.md#mandatory-regression-matrix (T12)"
+  ],
+  "rationale": "Filling a volume to 100% can corrupt filesystem metadata or cause unexpected write failures; enforcing the reserve prevents avoidable ENOSPC hazards."
+}

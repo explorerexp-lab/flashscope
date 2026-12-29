@@ -1,0 +1,84 @@
+{
+  "schema_version": 1,
+  "case_id": "SC-004",
+  "title": "System disk protection",
+  "category": "topology_protection",
+  "description": "An operator requests an S2 write verification on a data partition located on the host's internal NVMe system disk.",
+  "synthetic_topology": {
+    "platform": "linux",
+    "connection": {
+      "id": "conn-synth-pcie-04",
+      "bus": "NVMe"
+    },
+    "physical_medium": {
+      "id": "med-synth-sys-04",
+      "session_id": "sess-004",
+      "generation": 1,
+      "serial": "SYNTH-NVME-SYS-04",
+      "reported_bytes": "512000000000",
+      "is_external": false,
+      "is_boot": true,
+      "is_system": true
+    },
+    "partitions": [
+      {
+        "id": "part-synth-sys-04-1",
+        "index": 1,
+        "role": "efi_system",
+        "mount_path": "/boot/efi"
+      },
+      {
+        "id": "part-synth-sys-04-2",
+        "index": 2,
+        "role": "root_os",
+        "mount_path": "/"
+      },
+      {
+        "id": "part-synth-sys-04-3",
+        "index": 3,
+        "role": "data",
+        "mount_path": "/mnt/scratch-part"
+      }
+    ],
+    "volume": {
+      "id": "vol-synth-sys-04-3",
+      "parent_partition_id": "part-synth-sys-04-3",
+      "filesystem": "ext4",
+      "mount_path": "/mnt/scratch-part",
+      "free_bytes": "50000000000",
+      "has_user_data": false
+    }
+  },
+  "preconditions": {
+    "consent_state": "none",
+    "planned_bytes": "1073741824"
+  },
+  "requested_operation": {
+    "safety_class": "S2",
+    "operation": "verify",
+    "target_volume_id": "vol-synth-sys-04-3",
+    "planned_bytes": "1073741824",
+    "consent_token": null
+  },
+  "simulated_events": [],
+  "expected_decision": {
+    "action_phase": "pre_flight_refusal",
+    "decision": "refuse",
+    "job_terminal_state": "refused",
+    "reason_codes": [
+      "internal_system_disk_protected",
+      "protected_sibling_partition"
+    ],
+    "cleanup_action": "none"
+  },
+  "expected_safety_behaviour": [
+    "Unconditionally refuse S2 writes on any internal or system disk and its partitions.",
+    "Never present a confirmation or consent prompt for S2 on this target.",
+    "Offer read-only S0/S1 inspection only under the read-only policy."
+  ],
+  "spec_references": [
+    "docs/safety.md#mandatory-s2-sequence (step 1)",
+    "docs/product.md#scope-boundary"
+  ],
+  "rationale": "Internal system disks and their partitions are out of scope for S2 writes; filling or stressing them can crash the OS or destroy host data."
+}

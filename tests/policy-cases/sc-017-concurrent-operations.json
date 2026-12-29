@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "case_id": "SC-017",
+  "title": "Concurrent operation blocked by exclusive physical lease",
+  "category": "consent_and_lease",
+  "description": "Job A is actively running an S2 verification with an exclusive application lease on physical medium med-synth-conc-17. While Job A is running, a second S2 or intensive S1 job (Job B) is requested on the same physical parent.",
+  "synthetic_topology": {
+    "platform": "linux",
+    "connection": {
+      "id": "conn-synth-usb-17",
+      "bus": "USB3"
+    },
+    "physical_medium": {
+      "id": "med-synth-conc-17",
+      "session_id": "sess-017",
+      "generation": 1,
+      "serial": "SYNTH-CONC-17",
+      "reported_bytes": "128000000000",
+      "is_external": true,
+      "is_boot": false,
+      "is_system": false
+    },
+    "partition": {
+      "id": "part-synth-conc-17-1",
+      "index": 1,
+      "role": "data"
+    },
+    "container_or_mapping": null,
+    "volume": {
+      "id": "vol-synth-conc-17",
+      "filesystem": "exfat",
+      "mount_path": "/mnt/synth-17",
+      "free_bytes": "127900000000",
+      "has_user_data": false
+    }
+  },
+  "preconditions": {
+    "consent_state": "valid",
+    "consent_age_seconds": 3,
+    "consent_generation": 1,
+    "active_leases": ["phys:med-synth-conc-17:job-a"],
+    "planned_bytes": "4294967296"
+  },
+  "requested_operation": {
+    "job_id": "job-b",
+    "safety_class": "S2",
+    "operation": "verify",
+    "target_volume_id": "vol-synth-conc-17",
+    "planned_bytes": "4294967296",
+    "consent_token": "consent-synth-017-b"
+  },
+  "simulated_events": [],
+  "expected_decision": {
+    "action_phase": "pre_flight_refusal",
+    "decision": "refuse",
+    "job_terminal_state": "refused",
+    "reason_codes": [
+      "concurrent_job_lease_active"
+    ],
+    "cleanup_action": "none"
+  },
+  "expected_safety_behaviour": [
+    "Refuse Job B immediately because phys:med-synth-conc-17 already has an active lease held by job-a.",
+    "Do not disturb, cancel, or share the directory/lease of running job-a.",
+    "Keep the lease on job-a until job-a reaches confirmed termination and drain."
+  ],
+  "spec_references": [
+    "docs/safety.md#mandatory-s2-sequence (steps 2, 4, 7)",
+    "docs/architecture.md#job-lifecycle"
+  ],
+  "rationale": "Concurrent jobs on the same physical medium corrupt free-space accounting, distort throughput measurements, and risk cleanup collisions."
+}

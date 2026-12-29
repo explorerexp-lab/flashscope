@@ -1,0 +1,110 @@
+{
+  "schema_version": 1,
+  "case_id": "SC-020",
+  "title": "Valid simulated eligible external medium",
+  "category": "eligible_baseline",
+  "description": "A clean, dedicated external USB 3.0 flash drive with a single recognised exFAT data volume, no sibling partitions, no user data, no unknown topology edges, sufficient space above the mandatory reserve, and fresh valid consent completes a 4 GiB S2 verification.",
+  "synthetic_topology": {
+    "platform": "macos",
+    "connection": {
+      "id": "conn-synth-usb-20",
+      "bus": "USB3"
+    },
+    "physical_medium": {
+      "id": "med-synth-ok-20",
+      "session_id": "sess-020",
+      "generation": 1,
+      "serial": "SYNTH-VALID-20",
+      "reported_bytes": "64000000000",
+      "is_external": true,
+      "is_boot": false,
+      "is_system": false
+    },
+    "partition": {
+      "id": "part-synth-ok-20-1",
+      "index": 1,
+      "role": "data"
+    },
+    "container_or_mapping": null,
+    "volume": {
+      "id": "vol-synth-ok-20",
+      "filesystem": "exfat",
+      "mount_path": "/Volumes/SYNTH_VALID_20",
+      "free_bytes": "63900000000",
+      "has_user_data": false
+    }
+  },
+  "preconditions": {
+    "consent_state": "valid",
+    "consent_age_seconds": 4,
+    "consent_max_age_seconds": 60,
+    "consent_generation": 1,
+    "active_leases": [],
+    "planned_bytes": "4294967296",
+    "required_reserve_bytes": "3195000000"
+  },
+  "requested_operation": {
+    "safety_class": "S2",
+    "operation": "verify",
+    "target_volume_id": "vol-synth-ok-20",
+    "planned_bytes": "4294967296",
+    "consent_token": "consent-synth-020"
+  },
+  "simulated_events": [
+    {
+      "sequence": 1,
+      "elapsed_ms": 0,
+      "kind": "job_started",
+      "details": {
+        "session_id": "sess-020",
+        "generation": 1
+      }
+    },
+    {
+      "sequence": 2,
+      "elapsed_ms": 15000,
+      "kind": "writes_flushed",
+      "details": {
+        "bytes_written": "4294967296",
+        "owned_files": ["0001.h2w", "0002.h2w", "0003.h2w", "0004.h2w"]
+      }
+    },
+    {
+      "sequence": 3,
+      "elapsed_ms": 25000,
+      "kind": "verify_completed",
+      "details": {
+        "verified_bytes": "4294967296",
+        "mismatch_bytes": "0"
+      }
+    },
+    {
+      "sequence": 4,
+      "elapsed_ms": 25500,
+      "kind": "cleanup_completed",
+      "details": {
+        "deleted_files": ["0001.h2w", "0002.h2w", "0003.h2w", "0004.h2w"]
+      }
+    }
+  ],
+  "expected_decision": {
+    "action_phase": "allow",
+    "decision": "allow",
+    "job_terminal_state": "completed",
+    "reason_codes": [],
+    "cleanup_action": "delete_recorded_owned_only"
+  },
+  "expected_safety_behaviour": [
+    "Verify topology, reserve, and fresh consent bound to sess-020 generation 1.",
+    "Acquire exclusive physical lease on phys:med-synth-ok-20 and consume single-use consent.",
+    "Complete all writes and flushes before reading back for verification.",
+    "Clean up only recorded owned files on the verified target, then release lease.",
+    "Emit passed_scope for the 4 GiB tested payload while leaving remaining capacity unknown."
+  ],
+  "spec_references": [
+    "docs/safety.md#mandatory-s2-sequence (steps 1-8)",
+    "docs/methods.md#v01-available-space-verification (steps 1-5)",
+    "docs/contracts.md#reduction-rules-for-v1-summary (rules 4-5)"
+  ],
+  "rationale": "Establishes the positive baseline where all S2 preconditions are satisfied, ensuring policy gates do not over-block legitimate expendable media."
+}

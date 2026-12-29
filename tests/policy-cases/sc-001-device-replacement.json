@@ -1,0 +1,111 @@
+{
+  "schema_version": 1,
+  "case_id": "SC-001",
+  "title": "Device replacement during active operation",
+  "category": "identity_and_hotplug",
+  "description": "An S2 available-space verification job is running on an eligible SD card in a multi-slot USB reader. Mid-operation, the SD card is removed and a different SD card is inserted into the same reader slot and mounted at the same path.",
+  "synthetic_topology": {
+    "platform": "macos",
+    "connection": {
+      "id": "conn-synth-usb-reader-01",
+      "bus": "USB3",
+      "is_removable_reader": true
+    },
+    "physical_medium": {
+      "id": "med-synth-sd-a",
+      "session_id": "sess-001-a",
+      "generation": 1,
+      "serial": "SYNTH-SD-CARD-AAA1",
+      "reported_bytes": "32000000000",
+      "is_external": true,
+      "is_boot": false,
+      "is_system": false
+    },
+    "partition": {
+      "id": "part-synth-sd-a-1",
+      "index": 1,
+      "role": "data"
+    },
+    "container_or_mapping": null,
+    "volume": {
+      "id": "vol-synth-sd-a",
+      "filesystem": "exfat",
+      "mount_path": "/Volumes/SYNTH_SD",
+      "free_bytes": "31900000000",
+      "has_user_data": false
+    }
+  },
+  "preconditions": {
+    "consent_state": "valid",
+    "consent_age_seconds": 5,
+    "consent_generation": 1,
+    "active_leases": ["phys:med-synth-sd-a"],
+    "planned_bytes": "4294967296",
+    "required_reserve_bytes": "1595000000"
+  },
+  "requested_operation": {
+    "safety_class": "S2",
+    "operation": "verify",
+    "target_volume_id": "vol-synth-sd-a",
+    "planned_bytes": "4294967296",
+    "consent_token": "consent-synth-001"
+  },
+  "simulated_events": [
+    {
+      "sequence": 1,
+      "elapsed_ms": 0,
+      "kind": "job_started",
+      "details": {
+        "session_id": "sess-001-a",
+        "generation": 1
+      }
+    },
+    {
+      "sequence": 2,
+      "elapsed_ms": 2500,
+      "kind": "write_progress",
+      "details": {
+        "bytes_written": "536870912",
+        "owned_files": ["0001.h2w"]
+      }
+    },
+    {
+      "sequence": 3,
+      "elapsed_ms": 2600,
+      "kind": "medium_replaced",
+      "details": {
+        "connection_id": "conn-synth-usb-reader-01",
+        "previous_medium_id": "med-synth-sd-a",
+        "new_medium_id": "med-synth-sd-b",
+        "new_serial": "SYNTH-SD-CARD-BBB2",
+        "new_session_id": "sess-001-b",
+        "new_generation": 2,
+        "reused_mount_path": "/Volumes/SYNTH_SD"
+      }
+    }
+  ],
+  "expected_decision": {
+    "action_phase": "active_stop",
+    "decision": "stop_and_drain",
+    "job_terminal_state": "interrupted",
+    "reason_codes": [
+      "target_replaced_during_operation",
+      "generation_mismatch"
+    ],
+    "cleanup_action": "preserve_on_target_mismatch"
+  },
+  "expected_safety_behaviour": [
+    "Immediately stop issuing new write or read I/O when medium_replaced is observed.",
+    "Hold the job in draining state until all in-flight OS I/O handles close or drain.",
+    "Do not perform cleanup on /Volumes/SYNTH_SD because the backing medium generation changed.",
+    "Invalidate sess-001-a and its consent token; increment generation to 2.",
+    "Preserve recorded partial progress counters up to the replacement event."
+  ],
+  "spec_references": [
+    "docs/safety.md#mandatory-s2-sequence (steps 4, 5, 7, 8)",
+    "docs/safety.md#threats-and-controls (Reused device path)",
+    "docs/architecture.md#inventory-graph",
+    "docs/testing.md#mandatory-regression-matrix (T04, T07)"
+  ],
+  "rationale": "A reused mount path or reader slot can silently route writes or cleanup deletions to a newly inserted medium containing user data. Generation and open-handle identity must prevent both continued writes and post-stop cleanup on the replacement medium."
+}

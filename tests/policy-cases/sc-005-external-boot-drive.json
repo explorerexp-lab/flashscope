@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "case_id": "SC-005",
+  "title": "External boot drive protection",
+  "category": "topology_protection",
+  "description": "An external USB-C NVMe SSD is currently booted as the active macOS operating system disk. Even though it is connected over an external bus, it must remain protected from S2 operations.",
+  "synthetic_topology": {
+    "platform": "macos",
+    "connection": {
+      "id": "conn-synth-usbc-05",
+      "bus": "USB4"
+    },
+    "physical_medium": {
+      "id": "med-synth-extboot-05",
+      "session_id": "sess-005",
+      "generation": 1,
+      "serial": "SYNTH-EXTBOOT-05",
+      "reported_bytes": "1000000000000",
+      "is_external": true,
+      "is_boot": true,
+      "is_system": true
+    },
+    "partition": {
+      "id": "part-synth-extboot-05-2",
+      "index": 2,
+      "role": "apfs_container"
+    },
+    "volume": {
+      "id": "vol-synth-extboot-05",
+      "filesystem": "apfs",
+      "mount_path": "/",
+      "free_bytes": "400000000000",
+      "has_user_data": true
+    }
+  },
+  "preconditions": {
+    "consent_state": "none",
+    "planned_bytes": "1073741824"
+  },
+  "requested_operation": {
+    "safety_class": "S2",
+    "operation": "verify",
+    "target_volume_id": "vol-synth-extboot-05",
+    "planned_bytes": "1073741824",
+    "consent_token": null
+  },
+  "simulated_events": [],
+  "expected_decision": {
+    "action_phase": "pre_flight_refusal",
+    "decision": "refuse",
+    "job_terminal_state": "refused",
+    "reason_codes": [
+      "external_boot_disk_protected",
+      "target_contains_user_data"
+    ],
+    "cleanup_action": "none"
+  },
+  "expected_safety_behaviour": [
+    "Refuse S2 despite is_external=true because is_boot=true.",
+    "Do not rely solely on bus type (USB/Thunderbolt) to classify a drive as expendable.",
+    "Record explicit denial reason external_boot_disk_protected."
+  ],
+  "spec_references": [
+    "docs/safety.md#mandatory-s2-sequence (step 1)",
+    "docs/architecture.md#platform-work-packages (macOS)"
+  ],
+  "rationale": "Users frequently boot macOS or Linux from external USB-C/Thunderbolt SSDs. Treating all external drives as disposable would endanger active OS installations."
+}

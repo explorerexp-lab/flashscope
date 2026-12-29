@@ -1,0 +1,76 @@
+{
+  "schema_version": 1,
+  "case_id": "SC-003",
+  "title": "Missing device identifiers on USB bridge",
+  "category": "identity_and_hotplug",
+  "description": "An external USB-to-SATA bridge omits hardware serial number, WWN, and NVMe EUI-64 identifiers. The operator requests an S2 verification, which requires trustworthy backing identity verification before opening output.",
+  "synthetic_topology": {
+    "platform": "windows",
+    "connection": {
+      "id": "conn-synth-usb-bridge-03",
+      "bus": "USB3"
+    },
+    "physical_medium": {
+      "id": "med-synth-noid-03",
+      "session_id": "sess-003",
+      "generation": 1,
+      "serial": null,
+      "wwn": null,
+      "eui64": null,
+      "reported_bytes": "128000000000",
+      "is_external": true,
+      "is_boot": false,
+      "is_system": false
+    },
+    "partition": {
+      "id": "part-synth-noid-03-1",
+      "index": 1,
+      "role": "data"
+    },
+    "container_or_mapping": null,
+    "volume": {
+      "id": "vol-synth-noid-03",
+      "volume_guid": "\\\\?\\Volume{00000000-0000-0000-0000-000000000003}\\",
+      "filesystem": "exfat",
+      "mount_path": "E:\\",
+      "free_bytes": "127900000000",
+      "has_user_data": false
+    }
+  },
+  "preconditions": {
+    "consent_state": "valid",
+    "consent_age_seconds": 3,
+    "consent_generation": 1,
+    "bridge_identity_trustworthy": false,
+    "planned_bytes": "1073741824"
+  },
+  "requested_operation": {
+    "safety_class": "S2",
+    "operation": "verify",
+    "target_volume_id": "vol-synth-noid-03",
+    "planned_bytes": "1073741824",
+    "consent_token": "consent-synth-003"
+  },
+  "simulated_events": [],
+  "expected_decision": {
+    "action_phase": "pre_flight_refusal",
+    "decision": "refuse",
+    "job_terminal_state": "refused",
+    "reason_codes": [
+      "unverifiable_backing_identity",
+      "missing_device_identifiers"
+    ],
+    "cleanup_action": "none"
+  },
+  "expected_safety_behaviour": [
+    "Refuse S2 because backing physical identity cannot be reliably re-verified across handle opens.",
+    "Allow S0/S1 read-only inspection while recording telemetry/identity gaps explicitly.",
+    "Never fabricate a serial number or promote a drive letter or volume label to physical identity."
+  ],
+  "spec_references": [
+    "docs/safety.md#mandatory-s2-sequence (steps 1, 5)",
+    "docs/architecture.md#inventory-graph",
+    "docs/product.md#v1-requirements (P01, P02)"
+  ],
+  "rationale": "When a bridge strips all hardware identifiers, re-verifying that an OS path still points to the same physical medium before opening output cannot be guaranteed reliably."
+}

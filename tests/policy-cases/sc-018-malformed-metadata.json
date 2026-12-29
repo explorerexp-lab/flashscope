@@ -1,0 +1,71 @@
+{
+  "schema_version": 1,
+  "case_id": "SC-018",
+  "title": "Malformed and adversarial device metadata",
+  "category": "metadata_and_concurrency",
+  "description": "A USB flash drive presents an adversarial model string containing ANSI escape sequences, HTML script tags, and control characters, alongside a malformed non-numeric reported_bytes value.",
+  "synthetic_topology": {
+    "platform": "windows",
+    "connection": {
+      "id": "conn-synth-usb-18",
+      "bus": "USB3"
+    },
+    "physical_medium": {
+      "id": "med-synth-mal-18",
+      "session_id": "sess-018",
+      "generation": 1,
+      "serial": "SYNTH-MAL-18\n\r\u001b[31mFAKE",
+      "model": "<script>alert(1)</script>\u0007\u001b[2J../../etc/passwd",
+      "reported_bytes": "not_a_uint64",
+      "is_external": true,
+      "is_boot": false,
+      "is_system": false
+    },
+    "partition": {
+      "id": "part-synth-mal-18-1",
+      "index": 1,
+      "role": "data"
+    },
+    "container_or_mapping": null,
+    "volume": {
+      "id": "vol-synth-mal-18",
+      "filesystem": "exfat",
+      "mount_path": "I:\\",
+      "free_bytes": "64000000000",
+      "has_user_data": false
+    }
+  },
+  "preconditions": {
+    "consent_state": "none",
+    "planned_bytes": "1073741824"
+  },
+  "requested_operation": {
+    "safety_class": "S2",
+    "operation": "verify",
+    "target_volume_id": "vol-synth-mal-18",
+    "planned_bytes": "1073741824",
+    "consent_token": null
+  },
+  "simulated_events": [],
+  "expected_decision": {
+    "action_phase": "pre_flight_refusal",
+    "decision": "refuse",
+    "job_terminal_state": "refused",
+    "reason_codes": [
+      "malformed_device_metadata",
+      "invalid_reported_capacity"
+    ],
+    "cleanup_action": "none"
+  },
+  "expected_safety_behaviour": [
+    "Refuse S2 because reported_bytes cannot be parsed as a valid unsigned 64-bit integer.",
+    "Treat device labels, model strings, and serials strictly as untrusted data; never pass them to a shell or path builder.",
+    "Escape control characters and markup in local UI/CLI display and omit raw labels/serials from redacted exports."
+  ],
+  "spec_references": [
+    "docs/safety.md#threats-and-controls (Malformed label, Data disclosure)",
+    "docs/testing.md#mandatory-regression-matrix (T13)",
+    "docs/product.md#v1-requirements (P10)"
+  ],
+  "rationale": "Adversarial or corrupted USB descriptors can cause terminal injection, XSS in desktop views, path traversal, or integer parsing panics."
+}

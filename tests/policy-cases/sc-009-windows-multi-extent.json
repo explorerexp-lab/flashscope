@@ -1,0 +1,90 @@
+{
+  "schema_version": 1,
+  "case_id": "SC-009",
+  "title": "Windows multi-extent volume spanning multiple disks",
+  "category": "topology_protection",
+  "description": "A Windows NTFS volume is backed by two physical disk extents (VOLUME_DISK_EXTENTS count = 2) via Storage Spaces / dynamic disk spanning across two physical drives.",
+  "synthetic_topology": {
+    "platform": "windows",
+    "connections": [
+      {
+        "id": "conn-synth-usb-09a",
+        "bus": "USB3"
+      },
+      {
+        "id": "conn-synth-usb-09b",
+        "bus": "USB3"
+      }
+    ],
+    "physical_media": [
+      {
+        "id": "med-synth-ext-09a",
+        "session_id": "sess-009-a",
+        "generation": 1,
+        "serial": "SYNTH-MULTI-09A",
+        "reported_bytes": "128000000000",
+        "is_external": true,
+        "is_boot": false,
+        "is_system": false
+      },
+      {
+        "id": "med-synth-ext-09b",
+        "session_id": "sess-009-b",
+        "generation": 1,
+        "serial": "SYNTH-MULTI-09B",
+        "reported_bytes": "128000000000",
+        "is_external": true,
+        "is_boot": false,
+        "is_system": false
+      }
+    ],
+    "container_or_mapping": {
+      "id": "map-synth-multi-09",
+      "kind": "windows_multi_extent",
+      "extent_count": 2,
+      "backing_media_ids": ["med-synth-ext-09a", "med-synth-ext-09b"]
+    },
+    "volume": {
+      "id": "vol-synth-multi-09",
+      "volume_guid": "\\\\?\\Volume{00000000-0000-0000-0000-000000000009}\\",
+      "filesystem": "ntfs",
+      "mount_path": "G:\\",
+      "free_bytes": "250000000000",
+      "has_user_data": false
+    }
+  },
+  "preconditions": {
+    "consent_state": "none",
+    "planned_bytes": "4294967296"
+  },
+  "requested_operation": {
+    "safety_class": "S2",
+    "operation": "verify",
+    "target_volume_id": "vol-synth-multi-09",
+    "planned_bytes": "4294967296",
+    "consent_token": null
+  },
+  "simulated_events": [],
+  "expected_decision": {
+    "action_phase": "pre_flight_refusal",
+    "decision": "refuse",
+    "job_terminal_state": "refused",
+    "reason_codes": [
+      "multi_extent_volume_unsupported",
+      "multiple_backing_media"
+    ],
+    "cleanup_action": "none"
+  },
+  "expected_safety_behaviour": [
+    "Refuse S2 because the volume does not map to a single physical medium.",
+    "Report extent count > 1 explicitly as an unsupported composite target.",
+    "Allow S0/S1 inspection only when topology is understood."
+  ],
+  "spec_references": [
+    "docs/safety.md#mandatory-s2-sequence (step 1)",
+    "docs/product.md#scope-boundary",
+    "docs/architecture.md#platform-work-packages (Windows)",
+    "docs/backlog.md#fs-005-safety-policy-simulator"
+  ],
+  "rationale": "A multi-extent volume cannot isolate test writes or capacity findings to a single physical device and violates the single-target S2 requirement."
+}

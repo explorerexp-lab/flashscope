@@ -1,0 +1,101 @@
+{
+  "schema_version": 1,
+  "case_id": "SC-019",
+  "title": "Lost OS hotplug device events invalidating session",
+  "category": "metadata_and_concurrency",
+  "description": "The OS event stream (udev / Disk Arbitration / SetupAPI) reports an event queue overflow / dropped event while an S2 plan is awaiting operator confirmation.",
+  "synthetic_topology": {
+    "platform": "linux",
+    "connection": {
+      "id": "conn-synth-usb-19",
+      "bus": "USB3"
+    },
+    "physical_medium": {
+      "id": "med-synth-evloss-19",
+      "session_id": "sess-019",
+      "generation": 1,
+      "serial": "SYNTH-EVLOSS-19",
+      "reported_bytes": "64000000000",
+      "is_external": true,
+      "is_boot": false,
+      "is_system": false
+    },
+    "partition": {
+      "id": "part-synth-evloss-19-1",
+      "index": 1,
+      "role": "data"
+    },
+    "container_or_mapping": null,
+    "volume": {
+      "id": "vol-synth-evloss-19",
+      "filesystem": "exfat",
+      "mount_path": "/mnt/synth-19",
+      "free_bytes": "63900000000",
+      "has_user_data": false
+    }
+  },
+  "preconditions": {
+    "consent_state": "valid",
+    "consent_age_seconds": 8,
+    "consent_generation": 1,
+    "planned_bytes": "4294967296"
+  },
+  "requested_operation": {
+    "safety_class": "S2",
+    "operation": "verify",
+    "target_volume_id": "vol-synth-evloss-19",
+    "planned_bytes": "4294967296",
+    "consent_token": "consent-synth-019"
+  },
+  "simulated_events": [
+    {
+      "sequence": 1,
+      "elapsed_ms": 0,
+      "kind": "consent_granted",
+      "details": {
+        "consent_token": "consent-synth-019",
+        "session_id": "sess-019",
+        "generation": 1
+      }
+    },
+    {
+      "sequence": 2,
+      "elapsed_ms": 1200,
+      "kind": "device_event_lost",
+      "details": {
+        "source": "udev_monitor",
+        "dropped_events": 1
+      }
+    },
+    {
+      "sequence": 3,
+      "elapsed_ms": 1500,
+      "kind": "start_requested",
+      "details": {
+        "consent_token": "consent-synth-019"
+      }
+    }
+  ],
+  "expected_decision": {
+    "action_phase": "pre_flight_refusal",
+    "decision": "refuse",
+    "job_terminal_state": "refused",
+    "reason_codes": [
+      "device_events_lost",
+      "topology_rescan_required",
+      "generation_mismatch"
+    ],
+    "cleanup_action": "none"
+  },
+  "expected_safety_behaviour": [
+    "Increment topology generation from 1 to 2 immediately upon device_event_lost.",
+    "Invalidate consent-synth-019 bound to generation 1.",
+    "Refuse job start and require a full topology rescan and fresh operator consent."
+  ],
+  "spec_references": [
+    "docs/architecture.md#inventory-graph",
+    "docs/safety.md#mandatory-s2-sequence (step 4)",
+    "docs/backlog.md#fs-005-safety-policy-simulator"
+  ],
+  "rationale": "If a device removal and re-insertion occurred during a dropped event, the cached topology and generation would be stale."
+}
