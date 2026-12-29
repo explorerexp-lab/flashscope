@@ -441,9 +441,7 @@ fn sc_015_interrupted_cleanup() {
     assert_eq!(out.decision, Decision::StopAndDrain);
     assert_eq!(out.terminal_state, State::Interrupted);
     assert_eq!(out.cleanup_action, CleanupAction::PreserveAmbiguousFiles);
-    assert!(out
-        .reasons
-        .contains(&ReasonCode::InterruptedCleanupAmbiguousLeftovers));
+    assert!(out.reasons.contains(&ReasonCode::InterruptedCleanupAmbiguousLeftovers));
     assert!(out.reasons.contains(&ReasonCode::RestartInvalidatedConsent));
 }
 
@@ -663,29 +661,33 @@ fn control_valid_consent_on_encrypted_mapping_refuses() {
 #[test]
 fn consent_expiry_and_generation_boundaries() {
     let inv = valid_inventory();
-    let mut consent = valid_consent();
-    consent.age_seconds = MAX_CONSENT_AGE_SECONDS;
-    let req = PolicyRequest {
-        safety_class: SafetyClass::S2,
-        operation: PolicyOperation::Verify,
-        target: TargetSelector::VolumeId("vol-synth-ok"),
-        planned_bytes: Some(1_073_741_824),
-        consent: Some(&consent),
+    let eval_with = |consent: &ConsentRecord| {
+        let req = PolicyRequest {
+            safety_class: SafetyClass::S2,
+            operation: PolicyOperation::Verify,
+            target: TargetSelector::VolumeId("vol-synth-ok"),
+            planned_bytes: Some(1_073_741_824),
+            consent: Some(consent),
+        };
+        evaluate_preflight(&inv, &req)
     };
-    assert_eq!(evaluate_preflight(&inv, &req).decision, Decision::Allow);
 
-    consent.age_seconds = MAX_CONSENT_AGE_SECONDS + 1;
-    assert_eq!(evaluate_preflight(&inv, &req).decision, Decision::Refuse);
+    let mut at_limit = valid_consent();
+    at_limit.age_seconds = MAX_CONSENT_AGE_SECONDS;
+    assert_eq!(eval_with(&at_limit).decision, Decision::Allow);
 
-    consent.age_seconds = 1;
-    consent.generation = 2;
-    let stale_gen = evaluate_preflight(&inv, &req);
-    assert_eq!(stale_gen.reasons, vec![ReasonCode::GenerationMismatch]);
+    let mut expired = valid_consent();
+    expired.age_seconds = MAX_CONSENT_AGE_SECONDS + 1;
+    assert_eq!(eval_with(&expired).decision, Decision::Refuse);
 
-    consent.generation = 1;
-    consent.single_use_remaining = false;
-    let reused = evaluate_preflight(&inv, &req);
-    assert_eq!(reused.reasons, vec![ReasonCode::MissingExplicitConsent]);
+    let mut stale = valid_consent();
+    stale.age_seconds = 1;
+    stale.generation = 2;
+    assert_eq!(eval_with(&stale).reasons, vec![ReasonCode::GenerationMismatch]);
+
+    let mut reused = valid_consent();
+    reused.single_use_remaining = false;
+    assert_eq!(eval_with(&reused).reasons, vec![ReasonCode::MissingExplicitConsent]);
 }
 
 #[test]
@@ -711,10 +713,7 @@ fn cancellation_after_corruption_preserves_unsafe_verdict_in_summary() {
     };
     let policy_out = evaluate_runtime_event(&job, &RuntimeEvent::CancelRequested);
     assert_eq!(policy_out.terminal_state, State::Cancelled);
-    assert_eq!(
-        policy_out.cleanup_action,
-        CleanupAction::DeleteRecordedOwnedOnly
-    );
+    assert_eq!(policy_out.cleanup_action, CleanupAction::DeleteRecordedOwnedOnly);
 
     let summary = Evidence {
         source: Source::Fixture,
@@ -753,10 +752,7 @@ fn safe_cleanup_allows_only_verified_recorded_files() {
         observed_files: vec!["0001.h2w".to_string()],
     });
     assert_eq!(mismatch.action_phase, ActionPhase::CleanupPreserve);
-    assert_eq!(
-        mismatch.cleanup_action,
-        CleanupAction::PreserveOnTargetMismatch
-    );
+    assert_eq!(mismatch.cleanup_action, CleanupAction::PreserveOnTargetMismatch);
 }
 
 #[test]

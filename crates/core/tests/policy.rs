@@ -217,10 +217,7 @@ fn zero_and_max_byte_counts_and_overflow_safety() {
     };
     let out = evaluate_preflight(&inv, &zero_req);
     assert_eq!(out.decision, Decision::Refuse);
-    assert_eq!(
-        out.reasons,
-        vec![ReasonCode::InsufficientFreeSpaceAfterReserve]
-    );
+    assert_eq!(out.reasons, vec![ReasonCode::InsufficientFreeSpaceAfterReserve]);
 
     // Maximum u64 reserve calculation never overflows
     assert_eq!(required_reserve_bytes(0), MIN_RESERVE_BYTES);

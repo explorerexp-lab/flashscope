@@ -3,7 +3,7 @@
 
 use crate::policy::types::{
     ActionPhase, ActiveJob, CleanupAction, CleanupContext, Decision, InventorySnapshot,
-    MappingKind, MAX_CONSENT_AGE_SECONDS, MIN_RESERVE_BYTES, MediumRecord, PartitionRole,
+    MAX_CONSENT_AGE_SECONDS, MIN_RESERVE_BYTES, MappingKind, MediumRecord, PartitionRole,
     PolicyOperation, PolicyOutcome, PolicyRequest, ReasonCode, RuntimeEvent, SafetyClass,
     TargetSelector, VolumeRecord,
 };
