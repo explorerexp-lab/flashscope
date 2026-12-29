@@ -1,6 +1,8 @@
 //! Pure, panic-free parsers and validators for synthetic macOS storage metadata.
 
-use crate::raw::{RawApfsContainer, RawApfsPhysicalStore, RawApfsVolume, RawMacOsDisk, RawMacOsSnapshot};
+use crate::raw::{
+    RawApfsContainer, RawApfsPhysicalStore, RawApfsVolume, RawMacOsDisk, RawMacOsSnapshot,
+};
 
 /// Parsed BSD disk identifier (`diskN`, `diskNsM`, `diskNsMsK`).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
@@ -64,7 +66,11 @@ pub fn parse_bsd_name(raw: &str) -> Result<BsdIdentifier, ParseError> {
         return Err(ParseError::InvalidBsdName(raw.to_string()));
     }
     let parts: Vec<&str> = rest.split('s').collect();
-    if parts.len() > 3 || parts.iter().any(|p| p.is_empty() || !p.bytes().all(|b| b.is_ascii_digit())) {
+    if parts.len() > 3
+        || parts
+            .iter()
+            .any(|p| p.is_empty() || !p.bytes().all(|b| b.is_ascii_digit()))
+    {
         return Err(ParseError::InvalidBsdName(raw.to_string()));
     }
     let disk = parts[0]

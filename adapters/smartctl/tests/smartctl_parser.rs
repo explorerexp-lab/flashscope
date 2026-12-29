@@ -112,7 +112,9 @@ fn t01_ata_hdd_full_parse() {
 
 #[test]
 fn t02_sata_ssd_zero_rotation_rate() {
-    let json = ATA_HDD_JSON.replace("5400", "0").replace("SYNTH-HDD-4TB", "SYNTH-SSD-1TB");
+    let json = ATA_HDD_JSON
+        .replace("5400", "0")
+        .replace("SYNTH-HDD-4TB", "SYNTH-SSD-1TB");
     let r = parse_smartctl_json(&json, 0).unwrap();
     assert_eq!(r.rotation_rate_rpm, Some(0));
     assert_eq!(r.model_name.as_deref(), Some("SYNTH-SSD-1TB"));
@@ -299,7 +301,9 @@ fn t19_invalid_integer_type_rejected() {
     let json = r#"{ "json_format_version": [1, 0], "user_capacity": { "bytes": "not_num" } }"#;
     assert_eq!(
         parse_smartctl_json(json, 0),
-        Err(SmartParseError::IntegerPrecisionOrType("user_capacity.bytes"))
+        Err(SmartParseError::IntegerPrecisionOrType(
+            "user_capacity.bytes"
+        ))
     );
 }
 

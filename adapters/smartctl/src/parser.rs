@@ -62,7 +62,8 @@ fn classify_messages_outcome(
     if joined.contains("unknown usb bridge") || joined.contains("please specify device type") {
         return TelemetryOutcome::UnsupportedBridge;
     }
-    if joined.contains("smart support is: unavailable") || joined.contains("smart support is: disabled")
+    if joined.contains("smart support is: unavailable")
+        || joined.contains("smart support is: disabled")
     {
         return TelemetryOutcome::Unavailable;
     }
@@ -84,7 +85,10 @@ fn classify_messages_outcome(
 }
 
 /// Parse a `smartctl --json` document paired with the process exit code.
-pub fn parse_smartctl_json(json_text: &str, exit_code: i32) -> Result<SmartReport, SmartParseError> {
+pub fn parse_smartctl_json(
+    json_text: &str,
+    exit_code: i32,
+) -> Result<SmartReport, SmartParseError> {
     let root: Value =
         serde_json::from_str(json_text).map_err(|e| SmartParseError::InvalidJson(e.to_string()))?;
     let exit_flags = ExitStatusFlags::from_exit_code(exit_code);
@@ -95,9 +99,7 @@ pub fn parse_smartctl_json(json_text: &str, exit_code: i32) -> Result<SmartRepor
         .ok_or(SmartParseError::MissingFormatVersion)?;
     let mut json_format_version = Vec::with_capacity(version_arr.len());
     for item in version_arr {
-        let num = item
-            .as_u64()
-            .ok_or(SmartParseError::MissingFormatVersion)?;
+        let num = item.as_u64().ok_or(SmartParseError::MissingFormatVersion)?;
         json_format_version.push(num);
     }
     if json_format_version.first().copied() != Some(1) {
@@ -380,18 +382,20 @@ fn parse_nvme(
                     unit: "512k_units",
                 });
         }
-        nvme.power_cycles = log.get("power_cycles").and_then(Value::as_u64).map(|v| {
-            RawMetric {
+        nvme.power_cycles = log
+            .get("power_cycles")
+            .and_then(Value::as_u64)
+            .map(|v| RawMetric {
                 value: u128::from(v),
                 unit: "cycles",
-            }
-        });
-        nvme.power_on_hours = log.get("power_on_hours").and_then(Value::as_u64).map(|v| {
-            RawMetric {
-                value: u128::from(v),
-                unit: "hours",
-            }
-        });
+            });
+        nvme.power_on_hours =
+            log.get("power_on_hours")
+                .and_then(Value::as_u64)
+                .map(|v| RawMetric {
+                    value: u128::from(v),
+                    unit: "hours",
+                });
         nvme.unsafe_shutdowns = log
             .get("unsafe_shutdowns")
             .and_then(Value::as_u64)
@@ -399,13 +403,13 @@ fn parse_nvme(
                 value: u128::from(v),
                 unit: "events",
             });
-        nvme.media_and_data_integrity_errors = log
-            .get("media_errors")
-            .and_then(Value::as_u64)
-            .map(|v| RawMetric {
-                value: u128::from(v),
-                unit: "errors",
-            });
+        nvme.media_and_data_integrity_errors =
+            log.get("media_errors")
+                .and_then(Value::as_u64)
+                .map(|v| RawMetric {
+                    value: u128::from(v),
+                    unit: "errors",
+                });
         nvme.num_err_log_entries = log.get("num_err_log_entries").and_then(Value::as_u64);
     }
 
@@ -471,9 +475,7 @@ fn parse_scsi(
     {
         scsi.temperature_celsius = Some(temp);
     }
-    scsi.grown_defect_list_elements = root
-        .get("scsi_grown_defect_list")
-        .and_then(Value::as_u64);
+    scsi.grown_defect_list_elements = root.get("scsi_grown_defect_list").and_then(Value::as_u64);
     if let Some(ec) = root.get("scsi_error_counter_log") {
         scsi.read_uncorrected_errors = ec
             .get("read")
@@ -494,10 +496,7 @@ fn parse_scsi(
             unit: "hours",
         });
     }
-    if let Some(tests) = root
-        .get("scsi_self_test_0")
-        .and_then(Value::as_object)
-    {
+    if let Some(tests) = root.get("scsi_self_test_0").and_then(Value::as_object) {
         let status = tests
             .get("result")
             .and_then(|r| r.get("string"))

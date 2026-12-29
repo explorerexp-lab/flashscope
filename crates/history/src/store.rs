@@ -102,7 +102,9 @@ impl HistoryStore {
             return Err(HistoryError::CorruptedDatabasePreserved);
         }
         if self.read_only {
-            return Err(HistoryError::ReadOnlyFutureSchema(self.state.schema_version));
+            return Err(HistoryError::ReadOnlyFutureSchema(
+                self.state.schema_version,
+            ));
         }
         if !self.opt_in_enabled {
             return Err(HistoryError::OptInRequired);
@@ -216,7 +218,9 @@ impl HistoryStore {
         }
         let key = (record.job_id.clone(), record.sequence);
         if self.state.events.contains_key(&key) {
-            return Err(HistoryError::DuplicatePrimaryKey("events.(job_id,sequence)"));
+            return Err(HistoryError::DuplicatePrimaryKey(
+                "events.(job_id,sequence)",
+            ));
         }
         self.state.events.insert(key, record);
         Ok(())
@@ -257,7 +261,9 @@ impl HistoryStore {
         }
         let key = (record.manifest_id.clone(), record.ordinal);
         if self.state.chunks.contains_key(&key) {
-            return Err(HistoryError::DuplicatePrimaryKey("chunks.(manifest_id,ordinal)"));
+            return Err(HistoryError::DuplicatePrimaryKey(
+                "chunks.(manifest_id,ordinal)",
+            ));
         }
         self.state.chunks.insert(key, record);
         Ok(())
@@ -278,7 +284,11 @@ impl HistoryStore {
     }
 
     /// Evaluate whether two jobs are comparable based on identity, method, and environment.
-    pub fn compare_runs(&self, left_job_id: &str, right_job_id: &str) -> Result<ComparisonResult, HistoryError> {
+    pub fn compare_runs(
+        &self,
+        left_job_id: &str,
+        right_job_id: &str,
+    ) -> Result<ComparisonResult, HistoryError> {
         let left = self
             .state
             .jobs
@@ -343,7 +353,10 @@ impl HistoryStore {
     }
 
     /// Export a redacted report containing allowlisted fields only (no serials, paths, or credentials).
-    pub fn export_redacted_report(&self, job_id: &str) -> Result<RedactedReportExport, HistoryError> {
+    pub fn export_redacted_report(
+        &self,
+        job_id: &str,
+    ) -> Result<RedactedReportExport, HistoryError> {
         let job = self
             .state
             .jobs

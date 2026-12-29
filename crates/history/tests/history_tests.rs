@@ -1,8 +1,8 @@
 //! Deterministic offline tests for `flashscope-history` (`FS-013`).
 
 use flashscope_history::{
-    BenchmarkContext, CURRENT_SCHEMA_VERSION, ChunkRecord, EventRecord, HistoryError,
-    HistoryStore, IdentityConfidence, JobRecord, MIGRATION_0001_SQL, ManifestRecord, MediaRecord,
+    BenchmarkContext, CURRENT_SCHEMA_VERSION, ChunkRecord, EventRecord, HistoryError, HistoryStore,
+    IdentityConfidence, JobRecord, MIGRATION_0001_SQL, ManifestRecord, MediaRecord,
     MigrationDecision, ObservationRecord, SessionRecord, evaluate_schema_version,
 };
 
@@ -122,7 +122,9 @@ fn t06_migration_failure_preserves_existing_data() {
 fn t07_foreign_key_enforcement_on_session_job_event_observation_chunk() {
     let mut store = HistoryStore::open(None, true, true).unwrap();
     assert_eq!(
-        store.insert_session(sample_session("s1", Some("missing"))).unwrap_err(),
+        store
+            .insert_session(sample_session("s1", Some("missing")))
+            .unwrap_err(),
         HistoryError::ForeignKeyViolation("sessions.media_id")
     );
     assert_eq!(
@@ -263,7 +265,9 @@ fn t13_ambiguous_identity_merge_blocked() {
 fn t14_unlink_session_clears_media_link() {
     let mut store = HistoryStore::open(None, true, true).unwrap();
     store.insert_media(sample_media("m1")).unwrap();
-    store.insert_session(sample_session("s1", Some("m1"))).unwrap();
+    store
+        .insert_session(sample_session("s1", Some("m1")))
+        .unwrap();
     store.unlink_session("s1").unwrap();
     assert_eq!(store.session("s1").unwrap().media_id, None);
 }
@@ -293,7 +297,11 @@ fn t16_compare_runs_excludes_method_version_mismatch() {
     j2.method_version = "V01-2.0".to_string();
     store.insert_job(j2).unwrap();
     assert_eq!(
-        store.compare_runs("j1", "j2").unwrap().exclusion_reason.as_deref(),
+        store
+            .compare_runs("j1", "j2")
+            .unwrap()
+            .exclusion_reason
+            .as_deref(),
         Some("method_version_mismatch")
     );
 }
@@ -319,7 +327,11 @@ fn t17_compare_runs_excludes_cache_policy_and_fs_and_bus_and_engine() {
     j2.benchmark_context = Some(ctx2);
     store.insert_job(j2).unwrap();
     assert_eq!(
-        store.compare_runs("j1", "j2").unwrap().exclusion_reason.as_deref(),
+        store
+            .compare_runs("j1", "j2")
+            .unwrap()
+            .exclusion_reason
+            .as_deref(),
         Some("cache_policy_mismatch")
     );
 
@@ -329,7 +341,11 @@ fn t17_compare_runs_excludes_cache_policy_and_fs_and_bus_and_engine() {
     j3.benchmark_context = Some(ctx3);
     store.insert_job(j3).unwrap();
     assert_eq!(
-        store.compare_runs("j1", "j3").unwrap().exclusion_reason.as_deref(),
+        store
+            .compare_runs("j1", "j3")
+            .unwrap()
+            .exclusion_reason
+            .as_deref(),
         Some("filesystem_mismatch")
     );
 }
@@ -394,7 +410,9 @@ fn t20_single_run_deletion_warns_on_last_manifest() {
 fn t21_complete_local_purge_clears_all_tables() {
     let mut store = HistoryStore::open(None, true, true).unwrap();
     store.insert_media(sample_media("m1")).unwrap();
-    store.insert_session(sample_session("s1", Some("m1"))).unwrap();
+    store
+        .insert_session(sample_session("s1", Some("m1")))
+        .unwrap();
     store.insert_job(sample_job("j1", "s1")).unwrap();
     store.purge_all().unwrap();
     assert_eq!(store.media_count(), 0);
@@ -479,7 +497,11 @@ fn t25_compare_runs_excludes_connection_and_engine_and_profile_mismatch() {
     j2.benchmark_context = Some(c2);
     store.insert_job(j2).unwrap();
     assert_eq!(
-        store.compare_runs("j1", "j2").unwrap().exclusion_reason.as_deref(),
+        store
+            .compare_runs("j1", "j2")
+            .unwrap()
+            .exclusion_reason
+            .as_deref(),
         Some("connection_type_mismatch")
     );
 
@@ -489,7 +511,11 @@ fn t25_compare_runs_excludes_connection_and_engine_and_profile_mismatch() {
     j3.benchmark_context = Some(c3);
     store.insert_job(j3).unwrap();
     assert_eq!(
-        store.compare_runs("j1", "j3").unwrap().exclusion_reason.as_deref(),
+        store
+            .compare_runs("j1", "j3")
+            .unwrap()
+            .exclusion_reason
+            .as_deref(),
         Some("engine_version_mismatch")
     );
 
@@ -499,7 +525,11 @@ fn t25_compare_runs_excludes_connection_and_engine_and_profile_mismatch() {
     j4.benchmark_context = Some(c4);
     store.insert_job(j4).unwrap();
     assert_eq!(
-        store.compare_runs("j1", "j4").unwrap().exclusion_reason.as_deref(),
+        store
+            .compare_runs("j1", "j4")
+            .unwrap()
+            .exclusion_reason
+            .as_deref(),
         Some("benchmark_profile_mismatch")
     );
 }

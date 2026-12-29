@@ -8,8 +8,8 @@ use flashscope_platform_windows::parser::{
     parse_volume_guid, validate_snapshot,
 };
 use flashscope_platform_windows::raw::{
-    InMemoryWindowsSource, RawDiskExtent, RawPartition, RawPhysicalDisk, RawStoragePool,
-    RawVolume, RawWindowsSnapshot, SourceError, WindowsMetadataSource,
+    InMemoryWindowsSource, RawDiskExtent, RawPartition, RawPhysicalDisk, RawStoragePool, RawVolume,
+    RawWindowsSnapshot, SourceError, WindowsMetadataSource,
 };
 use flashscope_platform_windows::safety::WindowsSafetyFlag;
 use flashscope_platform_windows::topology::WindowsAnomaly;
@@ -104,9 +104,8 @@ fn base_snapshot() -> RawWindowsSnapshot {
 #[test]
 fn t01_eligible_usb_flash_drive_positive_control() {
     let mut tracker = WindowsSessionTracker::new();
-    let out =
-        discover_windows_topology(&InMemoryWindowsSource::new(base_snapshot()), &mut tracker)
-            .unwrap();
+    let out = discover_windows_topology(&InMemoryWindowsSource::new(base_snapshot()), &mut tracker)
+        .unwrap();
     let obs = &out.safety[GUID_EXT];
     assert!(obs.s2_eligible);
     assert!(obs.flags.is_empty());
@@ -137,12 +136,16 @@ fn t04_internal_nvme_and_sata_protected() {
     snap.disks[1].is_removable = false;
     let mut tracker = WindowsSessionTracker::new();
     let out = discover_windows_topology(&InMemoryWindowsSource::new(snap), &mut tracker).unwrap();
-    assert!(out.safety[GUID_SYS]
-        .flags
-        .contains(&WindowsSafetyFlag::InternalBusProtected));
-    assert!(out.safety[GUID_EXT]
-        .flags
-        .contains(&WindowsSafetyFlag::InternalBusProtected));
+    assert!(
+        out.safety[GUID_SYS]
+            .flags
+            .contains(&WindowsSafetyFlag::InternalBusProtected)
+    );
+    assert!(
+        out.safety[GUID_EXT]
+            .flags
+            .contains(&WindowsSafetyFlag::InternalBusProtected)
+    );
     assert!(!out.safety[GUID_EXT].s2_eligible);
 }
 
@@ -154,9 +157,11 @@ fn t05_windows_installed_on_non_c_drive_dynamically_detected() {
     snap.pagefile_paths = vec![r"D:\pagefile.sys".to_string()];
     let mut tracker = WindowsSessionTracker::new();
     let out = discover_windows_topology(&InMemoryWindowsSource::new(snap), &mut tracker).unwrap();
-    assert!(out.safety[GUID_SYS]
-        .flags
-        .contains(&WindowsSafetyFlag::WindowsSystemVolume));
+    assert!(
+        out.safety[GUID_SYS]
+            .flags
+            .contains(&WindowsSafetyFlag::WindowsSystemVolume)
+    );
     assert!(!out.safety[GUID_SYS].s2_eligible);
 }
 
@@ -168,9 +173,11 @@ fn t06_windows_installed_on_folder_mount_detected() {
     snap.pagefile_paths = vec![r"X:\OSRoot\pagefile.sys".to_string()];
     let mut tracker = WindowsSessionTracker::new();
     let out = discover_windows_topology(&InMemoryWindowsSource::new(snap), &mut tracker).unwrap();
-    assert!(out.safety[GUID_SYS]
-        .flags
-        .contains(&WindowsSafetyFlag::WindowsSystemVolume));
+    assert!(
+        out.safety[GUID_SYS]
+            .flags
+            .contains(&WindowsSafetyFlag::WindowsSystemVolume)
+    );
 }
 
 #[test]
@@ -179,14 +186,17 @@ fn t07_unresolved_windows_system_root_marks_unknown() {
     snap.windows_system_root = r"Z:\Windows".to_string();
     let mut tracker = WindowsSessionTracker::new();
     let out = discover_windows_topology(&InMemoryWindowsSource::new(snap), &mut tracker).unwrap();
-    assert!(out
-        .topology
-        .anomalies
-        .iter()
-        .any(|a| matches!(a, WindowsAnomaly::UnresolvedSystemRoot(_))));
-    assert!(out.safety[GUID_EXT]
-        .flags
-        .contains(&WindowsSafetyFlag::UnknownOrIncompleteTopology));
+    assert!(
+        out.topology
+            .anomalies
+            .iter()
+            .any(|a| matches!(a, WindowsAnomaly::UnresolvedSystemRoot(_)))
+    );
+    assert!(
+        out.safety[GUID_EXT]
+            .flags
+            .contains(&WindowsSafetyFlag::UnknownOrIncompleteTopology)
+    );
 }
 
 #[test]
@@ -201,12 +211,16 @@ fn t08_efi_partition_on_disk_blocks_s2() {
     });
     let mut tracker = WindowsSessionTracker::new();
     let out = discover_windows_topology(&InMemoryWindowsSource::new(snap), &mut tracker).unwrap();
-    assert!(out.safety[GUID_EXT]
-        .flags
-        .contains(&WindowsSafetyFlag::BootOrEfiPartition));
-    assert!(out.safety[GUID_EXT]
-        .flags
-        .contains(&WindowsSafetyFlag::ProtectedSiblingPartition));
+    assert!(
+        out.safety[GUID_EXT]
+            .flags
+            .contains(&WindowsSafetyFlag::BootOrEfiPartition)
+    );
+    assert!(
+        out.safety[GUID_EXT]
+            .flags
+            .contains(&WindowsSafetyFlag::ProtectedSiblingPartition)
+    );
 }
 
 #[test]
@@ -221,9 +235,11 @@ fn t09_recovery_and_msr_partitions_block_s2() {
     });
     let mut tracker = WindowsSessionTracker::new();
     let out = discover_windows_topology(&InMemoryWindowsSource::new(snap), &mut tracker).unwrap();
-    assert!(out.safety[GUID_EXT]
-        .flags
-        .contains(&WindowsSafetyFlag::RecoveryOrMsrPartition));
+    assert!(
+        out.safety[GUID_EXT]
+            .flags
+            .contains(&WindowsSafetyFlag::RecoveryOrMsrPartition)
+    );
 }
 
 #[test]
@@ -232,9 +248,11 @@ fn t10_active_pagefile_on_external_volume_detected() {
     snap.pagefile_paths.push(r"E:\pagefile.sys".to_string());
     let mut tracker = WindowsSessionTracker::new();
     let out = discover_windows_topology(&InMemoryWindowsSource::new(snap), &mut tracker).unwrap();
-    assert!(out.safety[GUID_EXT]
-        .flags
-        .contains(&WindowsSafetyFlag::ActivePagefileVolume));
+    assert!(
+        out.safety[GUID_EXT]
+            .flags
+            .contains(&WindowsSafetyFlag::ActivePagefileVolume)
+    );
     assert!(!out.safety[GUID_EXT].s2_eligible);
 }
 
@@ -244,14 +262,17 @@ fn t11_unresolved_pagefile_marks_topology_ambiguous() {
     snap.pagefile_paths.push(r"Q:\pagefile.sys".to_string());
     let mut tracker = WindowsSessionTracker::new();
     let out = discover_windows_topology(&InMemoryWindowsSource::new(snap), &mut tracker).unwrap();
-    assert!(out
-        .topology
-        .anomalies
-        .iter()
-        .any(|a| matches!(a, WindowsAnomaly::UnresolvedPagefile(_))));
-    assert!(out.safety[GUID_EXT]
-        .flags
-        .contains(&WindowsSafetyFlag::UnknownOrIncompleteTopology));
+    assert!(
+        out.topology
+            .anomalies
+            .iter()
+            .any(|a| matches!(a, WindowsAnomaly::UnresolvedPagefile(_)))
+    );
+    assert!(
+        out.safety[GUID_EXT]
+            .flags
+            .contains(&WindowsSafetyFlag::UnknownOrIncompleteTopology)
+    );
 }
 
 #[test]
@@ -260,9 +281,11 @@ fn t12_protected_sibling_volume_on_same_disk() {
     snap.volumes.push(ext_volume(GUID_ALT, 1, r"F:\"));
     let mut tracker = WindowsSessionTracker::new();
     let out = discover_windows_topology(&InMemoryWindowsSource::new(snap), &mut tracker).unwrap();
-    assert!(out.safety[GUID_EXT]
-        .flags
-        .contains(&WindowsSafetyFlag::ProtectedSiblingPartition));
+    assert!(
+        out.safety[GUID_EXT]
+            .flags
+            .contains(&WindowsSafetyFlag::ProtectedSiblingPartition)
+    );
 }
 
 #[test]
@@ -275,9 +298,11 @@ fn t13_multiple_extents_on_single_disk_flagged() {
     });
     let mut tracker = WindowsSessionTracker::new();
     let out = discover_windows_topology(&InMemoryWindowsSource::new(snap), &mut tracker).unwrap();
-    assert!(out.safety[GUID_EXT]
-        .flags
-        .contains(&WindowsSafetyFlag::MultipleExtentsOnDisk));
+    assert!(
+        out.safety[GUID_EXT]
+            .flags
+            .contains(&WindowsSafetyFlag::MultipleExtentsOnDisk)
+    );
     assert!(!out.safety[GUID_EXT].s2_eligible);
 }
 
@@ -292,9 +317,11 @@ fn t14_volume_spanning_multiple_disks_flagged() {
     });
     let mut tracker = WindowsSessionTracker::new();
     let out = discover_windows_topology(&InMemoryWindowsSource::new(snap), &mut tracker).unwrap();
-    assert!(out.safety[GUID_EXT]
-        .flags
-        .contains(&WindowsSafetyFlag::MultiDiskSpanningVolume));
+    assert!(
+        out.safety[GUID_EXT]
+            .flags
+            .contains(&WindowsSafetyFlag::MultiDiskSpanningVolume)
+    );
 }
 
 #[test]
@@ -310,12 +337,16 @@ fn t15_storage_spaces_virtual_disk_expands_pool() {
     });
     let mut tracker = WindowsSessionTracker::new();
     let out = discover_windows_topology(&InMemoryWindowsSource::new(snap), &mut tracker).unwrap();
-    assert!(out.safety[GUID_EXT]
-        .flags
-        .contains(&WindowsSafetyFlag::StorageSpacesPool));
-    assert!(out.safety[GUID_EXT]
-        .flags
-        .contains(&WindowsSafetyFlag::MultiDiskSpanningVolume));
+    assert!(
+        out.safety[GUID_EXT]
+            .flags
+            .contains(&WindowsSafetyFlag::StorageSpacesPool)
+    );
+    assert!(
+        out.safety[GUID_EXT]
+            .flags
+            .contains(&WindowsSafetyFlag::MultiDiskSpanningVolume)
+    );
 }
 
 #[test]
@@ -326,9 +357,11 @@ fn t16_unresolved_storage_spaces_pool_flagged() {
     snap.disks[1].storage_pool_id = Some("missing-pool".to_string());
     let mut tracker = WindowsSessionTracker::new();
     let out = discover_windows_topology(&InMemoryWindowsSource::new(snap), &mut tracker).unwrap();
-    assert!(out.safety[GUID_EXT]
-        .flags
-        .contains(&WindowsSafetyFlag::UnknownOrIncompleteTopology));
+    assert!(
+        out.safety[GUID_EXT]
+            .flags
+            .contains(&WindowsSafetyFlag::UnknownOrIncompleteTopology)
+    );
 }
 
 #[test]
@@ -338,9 +371,11 @@ fn t17_virtual_disk_flagged() {
     snap.disks[1].is_virtual_disk = true;
     let mut tracker = WindowsSessionTracker::new();
     let out = discover_windows_topology(&InMemoryWindowsSource::new(snap), &mut tracker).unwrap();
-    assert!(out.safety[GUID_EXT]
-        .flags
-        .contains(&WindowsSafetyFlag::VirtualDisk));
+    assert!(
+        out.safety[GUID_EXT]
+            .flags
+            .contains(&WindowsSafetyFlag::VirtualDisk)
+    );
 }
 
 #[test]
@@ -349,9 +384,11 @@ fn t18_bitlocker_protected_volume_flagged() {
     snap.volumes[1].bitlocker_protected = true;
     let mut tracker = WindowsSessionTracker::new();
     let out = discover_windows_topology(&InMemoryWindowsSource::new(snap), &mut tracker).unwrap();
-    assert!(out.safety[GUID_EXT]
-        .flags
-        .contains(&WindowsSafetyFlag::BitLockerProtected));
+    assert!(
+        out.safety[GUID_EXT]
+            .flags
+            .contains(&WindowsSafetyFlag::BitLockerProtected)
+    );
 }
 
 #[test]
@@ -361,9 +398,11 @@ fn t19_reparse_point_folder_mount_flagged() {
     snap.volumes[1].has_reparse_point = true;
     let mut tracker = WindowsSessionTracker::new();
     let out = discover_windows_topology(&InMemoryWindowsSource::new(snap), &mut tracker).unwrap();
-    assert!(out.safety[GUID_EXT]
-        .flags
-        .contains(&WindowsSafetyFlag::ReparsePointOrMountAlias));
+    assert!(
+        out.safety[GUID_EXT]
+            .flags
+            .contains(&WindowsSafetyFlag::ReparsePointOrMountAlias)
+    );
 }
 
 #[test]
@@ -374,9 +413,11 @@ fn t20_multiple_mount_paths_flagged() {
         .push(r"C:\Mounts\Extra\".to_string());
     let mut tracker = WindowsSessionTracker::new();
     let out = discover_windows_topology(&InMemoryWindowsSource::new(snap), &mut tracker).unwrap();
-    assert!(out.safety[GUID_EXT]
-        .flags
-        .contains(&WindowsSafetyFlag::MultipleMountPaths));
+    assert!(
+        out.safety[GUID_EXT]
+            .flags
+            .contains(&WindowsSafetyFlag::MultipleMountPaths)
+    );
 }
 
 #[test]
@@ -385,9 +426,11 @@ fn t21_read_only_parent_disk_flagged() {
     snap.disks[1].is_read_only = true;
     let mut tracker = WindowsSessionTracker::new();
     let out = discover_windows_topology(&InMemoryWindowsSource::new(snap), &mut tracker).unwrap();
-    assert!(out.safety[GUID_EXT]
-        .flags
-        .contains(&WindowsSafetyFlag::ReadOnlyMediaOrVolume));
+    assert!(
+        out.safety[GUID_EXT]
+            .flags
+            .contains(&WindowsSafetyFlag::ReadOnlyMediaOrVolume)
+    );
 }
 
 #[test]
@@ -396,9 +439,11 @@ fn t22_read_only_volume_flagged() {
     snap.volumes[1].is_read_only = true;
     let mut tracker = WindowsSessionTracker::new();
     let out = discover_windows_topology(&InMemoryWindowsSource::new(snap), &mut tracker).unwrap();
-    assert!(out.safety[GUID_EXT]
-        .flags
-        .contains(&WindowsSafetyFlag::ReadOnlyMediaOrVolume));
+    assert!(
+        out.safety[GUID_EXT]
+            .flags
+            .contains(&WindowsSafetyFlag::ReadOnlyMediaOrVolume)
+    );
 }
 
 #[test]
@@ -407,9 +452,11 @@ fn t23_missing_mount_path_flagged() {
     snap.volumes[1].mount_paths.clear();
     let mut tracker = WindowsSessionTracker::new();
     let out = discover_windows_topology(&InMemoryWindowsSource::new(snap), &mut tracker).unwrap();
-    assert!(out.safety[GUID_EXT]
-        .flags
-        .contains(&WindowsSafetyFlag::NoMountedVolume));
+    assert!(
+        out.safety[GUID_EXT]
+            .flags
+            .contains(&WindowsSafetyFlag::NoMountedVolume)
+    );
 }
 
 #[test]
@@ -418,9 +465,11 @@ fn t24_zero_size_disk_or_volume_flagged() {
     snap.volumes[1].size_bytes = 0;
     let mut tracker = WindowsSessionTracker::new();
     let out = discover_windows_topology(&InMemoryWindowsSource::new(snap), &mut tracker).unwrap();
-    assert!(out.safety[GUID_EXT]
-        .flags
-        .contains(&WindowsSafetyFlag::UnknownOrIncompleteTopology));
+    assert!(
+        out.safety[GUID_EXT]
+            .flags
+            .contains(&WindowsSafetyFlag::UnknownOrIncompleteTopology)
+    );
 }
 
 #[test]
@@ -430,9 +479,11 @@ fn t25_missing_serial_and_unique_id_flagged() {
     snap.disks[1].unique_id = None;
     let mut tracker = WindowsSessionTracker::new();
     let out = discover_windows_topology(&InMemoryWindowsSource::new(snap), &mut tracker).unwrap();
-    assert!(out.safety[GUID_EXT]
-        .flags
-        .contains(&WindowsSafetyFlag::AmbiguousIdentity));
+    assert!(
+        out.safety[GUID_EXT]
+            .flags
+            .contains(&WindowsSafetyFlag::AmbiguousIdentity)
+    );
 }
 
 #[test]
@@ -443,9 +494,11 @@ fn t26_duplicate_serial_numbers_flagged() {
     let mut tracker = WindowsSessionTracker::new();
     let out = discover_windows_topology(&InMemoryWindowsSource::new(snap), &mut tracker).unwrap();
     assert!(out.topology.duplicate_serials.contains("SYNTH-USB-01"));
-    assert!(out.safety[GUID_EXT]
-        .flags
-        .contains(&WindowsSafetyFlag::AmbiguousIdentity));
+    assert!(
+        out.safety[GUID_EXT]
+            .flags
+            .contains(&WindowsSafetyFlag::AmbiguousIdentity)
+    );
 }
 
 #[test]
@@ -454,13 +507,16 @@ fn t27_duplicate_disk_number_marks_ambiguous() {
     snap.disks.push(ext_usb_disk(1, Some("SYNTH-USB-DUP")));
     let mut tracker = WindowsSessionTracker::new();
     let out = discover_windows_topology(&InMemoryWindowsSource::new(snap), &mut tracker).unwrap();
-    assert!(out
-        .topology
-        .anomalies
-        .contains(&WindowsAnomaly::DuplicateDiskNumber(1)));
-    assert!(out.safety[GUID_EXT]
-        .flags
-        .contains(&WindowsSafetyFlag::UnknownOrIncompleteTopology));
+    assert!(
+        out.topology
+            .anomalies
+            .contains(&WindowsAnomaly::DuplicateDiskNumber(1))
+    );
+    assert!(
+        out.safety[GUID_EXT]
+            .flags
+            .contains(&WindowsSafetyFlag::UnknownOrIncompleteTopology)
+    );
 }
 
 #[test]
@@ -469,11 +525,12 @@ fn t28_duplicate_volume_guid_marks_ambiguous() {
     snap.volumes.push(ext_volume(GUID_EXT, 1, r"F:\"));
     let mut tracker = WindowsSessionTracker::new();
     let out = discover_windows_topology(&InMemoryWindowsSource::new(snap), &mut tracker).unwrap();
-    assert!(out
-        .topology
-        .anomalies
-        .iter()
-        .any(|a| matches!(a, WindowsAnomaly::DuplicateVolumeGuid(_))));
+    assert!(
+        out.topology
+            .anomalies
+            .iter()
+            .any(|a| matches!(a, WindowsAnomaly::DuplicateVolumeGuid(_)))
+    );
 }
 
 #[test]
@@ -483,13 +540,17 @@ fn t29_duplicate_drive_letter_marks_ambiguous() {
     snap.volumes.push(ext_volume(GUID_ALT, 2, r"E:\"));
     let mut tracker = WindowsSessionTracker::new();
     let out = discover_windows_topology(&InMemoryWindowsSource::new(snap), &mut tracker).unwrap();
-    assert!(out.topology.anomalies.iter().any(|a| matches!(
-        a,
-        WindowsAnomaly::DuplicateDriveLetter { letter: 'E', .. }
-    )));
-    assert!(out.safety[GUID_EXT]
-        .flags
-        .contains(&WindowsSafetyFlag::ReparsePointOrMountAlias));
+    assert!(
+        out.topology
+            .anomalies
+            .iter()
+            .any(|a| matches!(a, WindowsAnomaly::DuplicateDriveLetter { letter: 'E', .. }))
+    );
+    assert!(
+        out.safety[GUID_EXT]
+            .flags
+            .contains(&WindowsSafetyFlag::ReparsePointOrMountAlias)
+    );
 }
 
 #[test]
@@ -501,11 +562,12 @@ fn t30_conflicting_mount_alias_detected() {
     snap.volumes[1].mount_paths = vec![r"C:\Mounts\Shared\".to_string()];
     let mut tracker = WindowsSessionTracker::new();
     let out = discover_windows_topology(&InMemoryWindowsSource::new(snap), &mut tracker).unwrap();
-    assert!(out
-        .topology
-        .anomalies
-        .iter()
-        .any(|a| matches!(a, WindowsAnomaly::ConflictingMountAlias { .. })));
+    assert!(
+        out.topology
+            .anomalies
+            .iter()
+            .any(|a| matches!(a, WindowsAnomaly::ConflictingMountAlias { .. }))
+    );
 }
 
 #[test]
@@ -514,9 +576,11 @@ fn t31_unresolved_extent_disk_flagged() {
     snap.volumes[1].extents[0].disk_number = 99;
     let mut tracker = WindowsSessionTracker::new();
     let out = discover_windows_topology(&InMemoryWindowsSource::new(snap), &mut tracker).unwrap();
-    assert!(out.safety[GUID_EXT]
-        .flags
-        .contains(&WindowsSafetyFlag::UnknownOrIncompleteTopology));
+    assert!(
+        out.safety[GUID_EXT]
+            .flags
+            .contains(&WindowsSafetyFlag::UnknownOrIncompleteTopology)
+    );
 }
 
 #[test]
@@ -622,9 +686,11 @@ fn t36_event_loss_invalidates_sessions_and_blocks_s2() {
     let out = discover_windows_topology(&InMemoryWindowsSource::new(snap), &mut tracker).unwrap();
     assert!(out.rescan_required);
     assert!(!out.sessions[&1].valid);
-    assert!(out.safety[GUID_EXT]
-        .flags
-        .contains(&WindowsSafetyFlag::RescanRequired));
+    assert!(
+        out.safety[GUID_EXT]
+            .flags
+            .contains(&WindowsSafetyFlag::RescanRequired)
+    );
     assert!(!out.safety[GUID_EXT].s2_eligible);
 
     struct FailingSource;
@@ -644,14 +710,15 @@ fn t37_extent_exceeding_disk_size_flagged() {
     snap.volumes[1].extents[0].extent_length = 70_000_000_000;
     let mut tracker = WindowsSessionTracker::new();
     let out = discover_windows_topology(&InMemoryWindowsSource::new(snap), &mut tracker).unwrap();
-    assert!(out
-        .topology
-        .anomalies
-        .iter()
-        .any(|a| matches!(a, WindowsAnomaly::ExtentExceedsDiskSize { disk_number: 1, .. })));
-    assert!(out.safety[GUID_EXT]
-        .flags
-        .contains(&WindowsSafetyFlag::UnknownOrIncompleteTopology));
+    assert!(out.topology.anomalies.iter().any(|a| matches!(
+        a,
+        WindowsAnomaly::ExtentExceedsDiskSize { disk_number: 1, .. }
+    )));
+    assert!(
+        out.safety[GUID_EXT]
+            .flags
+            .contains(&WindowsSafetyFlag::UnknownOrIncompleteTopology)
+    );
     assert!(!out.safety[GUID_EXT].s2_eligible);
 }
 
@@ -663,12 +730,15 @@ fn t38_folder_mount_boundary_does_not_false_match_prefix() {
     snap.pagefile_paths.clear();
     let mut tracker = WindowsSessionTracker::new();
     let out = discover_windows_topology(&InMemoryWindowsSource::new(snap), &mut tracker).unwrap();
-    assert!(!out.safety[GUID_SYS]
-        .flags
-        .contains(&WindowsSafetyFlag::WindowsSystemVolume));
-    assert!(out
-        .topology
-        .anomalies
-        .iter()
-        .any(|a| matches!(a, WindowsAnomaly::UnresolvedSystemRoot(_))));
+    assert!(
+        !out.safety[GUID_SYS]
+            .flags
+            .contains(&WindowsSafetyFlag::WindowsSystemVolume)
+    );
+    assert!(
+        out.topology
+            .anomalies
+            .iter()
+            .any(|a| matches!(a, WindowsAnomaly::UnresolvedSystemRoot(_)))
+    );
 }

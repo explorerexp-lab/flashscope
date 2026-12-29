@@ -70,7 +70,10 @@ fn t01_eligible_usb_flash_drive_positive_control() {
     let obs = &out.safety["disk4s1"];
     assert!(obs.s2_eligible);
     assert!(obs.flags.is_empty());
-    assert_eq!(obs.smart_availability, SmartAvailability::UnavailableUsbBridge);
+    assert_eq!(
+        obs.smart_availability,
+        SmartAvailability::UnavailableUsbBridge
+    );
 }
 
 #[test]
@@ -173,18 +176,26 @@ fn t04_internal_apple_fabric_system_and_data_volumes_protected() {
     };
     let mut tracker = MacOsSessionTracker::new();
     let out = discover_macos_topology(&InMemoryMacOsSource::new(snap), &mut tracker).unwrap();
-    assert!(out.safety["disk3s1"]
-        .flags
-        .contains(&MacOsSafetyFlag::ActiveSystemVolume));
-    assert!(out.safety["disk3s5"]
-        .flags
-        .contains(&MacOsSafetyFlag::DataVolume));
-    assert!(out.safety["disk3s5"]
-        .flags
-        .contains(&MacOsSafetyFlag::FileVaultOrEncryptedStorage));
-    assert!(out.safety["disk0s1"]
-        .flags
-        .contains(&MacOsSafetyFlag::EfiPartition));
+    assert!(
+        out.safety["disk3s1"]
+            .flags
+            .contains(&MacOsSafetyFlag::ActiveSystemVolume)
+    );
+    assert!(
+        out.safety["disk3s5"]
+            .flags
+            .contains(&MacOsSafetyFlag::DataVolume)
+    );
+    assert!(
+        out.safety["disk3s5"]
+            .flags
+            .contains(&MacOsSafetyFlag::FileVaultOrEncryptedStorage)
+    );
+    assert!(
+        out.safety["disk0s1"]
+            .flags
+            .contains(&MacOsSafetyFlag::EfiPartition)
+    );
 }
 
 #[test]
@@ -241,9 +252,11 @@ fn t05_preboot_recovery_and_vm_roles_protected() {
     let mut tracker = MacOsSessionTracker::new();
     let out = discover_macos_topology(&InMemoryMacOsSource::new(snap), &mut tracker).unwrap();
     for v in ["disk6s1", "disk6s2", "disk6s3"] {
-        assert!(out.safety[v]
-            .flags
-            .contains(&MacOsSafetyFlag::PrebootOrRecoveryOrVmVolume));
+        assert!(
+            out.safety[v]
+                .flags
+                .contains(&MacOsSafetyFlag::PrebootOrRecoveryOrVmVolume)
+        );
     }
 }
 
@@ -302,12 +315,16 @@ fn t06_external_boot_usb4_disk_never_inferred_s2_eligible() {
     };
     let mut tracker = MacOsSessionTracker::new();
     let out = discover_macos_topology(&InMemoryMacOsSource::new(snap), &mut tracker).unwrap();
-    assert!(out.safety["disk8s2"]
-        .flags
-        .contains(&MacOsSafetyFlag::ExternalBootDisk));
-    assert!(out.safety["disk8s2"]
-        .flags
-        .contains(&MacOsSafetyFlag::SharedApfsContainer));
+    assert!(
+        out.safety["disk8s2"]
+            .flags
+            .contains(&MacOsSafetyFlag::ExternalBootDisk)
+    );
+    assert!(
+        out.safety["disk8s2"]
+            .flags
+            .contains(&MacOsSafetyFlag::SharedApfsContainer)
+    );
     assert!(!out.safety["disk8s2"].s2_eligible);
 }
 
@@ -353,9 +370,11 @@ fn t07_shared_apfs_container_blocks_empty_sibling_volume() {
     };
     let mut tracker = MacOsSessionTracker::new();
     let out = discover_macos_topology(&InMemoryMacOsSource::new(snap), &mut tracker).unwrap();
-    assert!(out.safety["disk5s1"]
-        .flags
-        .contains(&MacOsSafetyFlag::SharedApfsContainer));
+    assert!(
+        out.safety["disk5s1"]
+            .flags
+            .contains(&MacOsSafetyFlag::SharedApfsContainer)
+    );
     assert!(!out.safety["disk5s1"].s2_eligible);
 }
 
@@ -390,9 +409,11 @@ fn t08_apfs_local_snapshots_trigger_shared_container_flag() {
     };
     let mut tracker = MacOsSessionTracker::new();
     let out = discover_macos_topology(&InMemoryMacOsSource::new(snap), &mut tracker).unwrap();
-    assert!(out.safety["disk5s1"]
-        .flags
-        .contains(&MacOsSafetyFlag::SharedApfsContainer));
+    assert!(
+        out.safety["disk5s1"]
+            .flags
+            .contains(&MacOsSafetyFlag::SharedApfsContainer)
+    );
 }
 
 #[test]
@@ -435,9 +456,11 @@ fn t09_fusion_or_multi_store_apfs_container_flagged() {
     };
     let mut tracker = MacOsSessionTracker::new();
     let out = discover_macos_topology(&InMemoryMacOsSource::new(snap), &mut tracker).unwrap();
-    assert!(out.safety["disk6s1"]
-        .flags
-        .contains(&MacOsSafetyFlag::FusionOrMultiStoreContainer));
+    assert!(
+        out.safety["disk6s1"]
+            .flags
+            .contains(&MacOsSafetyFlag::FusionOrMultiStoreContainer)
+    );
     assert!(!out.safety["disk6s1"].s2_eligible);
 }
 
@@ -448,9 +471,11 @@ fn t10_disk_image_backing_flagged() {
     snap.disks[0].protocol = "DiskImage".to_string();
     let mut tracker = MacOsSessionTracker::new();
     let out = discover_macos_topology(&InMemoryMacOsSource::new(snap), &mut tracker).unwrap();
-    assert!(out.safety["disk4s1"]
-        .flags
-        .contains(&MacOsSafetyFlag::DiskImageBacking));
+    assert!(
+        out.safety["disk4s1"]
+            .flags
+            .contains(&MacOsSafetyFlag::DiskImageBacking)
+    );
 }
 
 #[test]
@@ -459,9 +484,11 @@ fn t11_read_only_parent_and_volume_flagged() {
     snap.disks[0].writable = false;
     let mut tracker = MacOsSessionTracker::new();
     let out = discover_macos_topology(&InMemoryMacOsSource::new(snap), &mut tracker).unwrap();
-    assert!(out.safety["disk4s1"]
-        .flags
-        .contains(&MacOsSafetyFlag::ReadOnlyMediaOrVolume));
+    assert!(
+        out.safety["disk4s1"]
+            .flags
+            .contains(&MacOsSafetyFlag::ReadOnlyMediaOrVolume)
+    );
 }
 
 #[test]
@@ -470,9 +497,11 @@ fn t12_unmounted_volume_flagged() {
     snap.disks[1].mount_point = None;
     let mut tracker = MacOsSessionTracker::new();
     let out = discover_macos_topology(&InMemoryMacOsSource::new(snap), &mut tracker).unwrap();
-    assert!(out.safety["disk4s1"]
-        .flags
-        .contains(&MacOsSafetyFlag::NoMountedVolume));
+    assert!(
+        out.safety["disk4s1"]
+            .flags
+            .contains(&MacOsSafetyFlag::NoMountedVolume)
+    );
 }
 
 #[test]
@@ -483,9 +512,11 @@ fn t13_duplicate_serials_flagged() {
     let mut tracker = MacOsSessionTracker::new();
     let out = discover_macos_topology(&InMemoryMacOsSource::new(snap), &mut tracker).unwrap();
     assert!(out.topology.duplicate_serials.contains("SYNTH-MAC-USB-01"));
-    assert!(out.safety["disk4s1"]
-        .flags
-        .contains(&MacOsSafetyFlag::AmbiguousIdentity));
+    assert!(
+        out.safety["disk4s1"]
+            .flags
+            .contains(&MacOsSafetyFlag::AmbiguousIdentity)
+    );
 }
 
 #[test]
@@ -495,24 +526,30 @@ fn t14_missing_serial_and_media_uuid_flagged() {
     snap.disks[0].media_uuid = None;
     let mut tracker = MacOsSessionTracker::new();
     let out = discover_macos_topology(&InMemoryMacOsSource::new(snap), &mut tracker).unwrap();
-    assert!(out.safety["disk4s1"]
-        .flags
-        .contains(&MacOsSafetyFlag::AmbiguousIdentity));
+    assert!(
+        out.safety["disk4s1"]
+            .flags
+            .contains(&MacOsSafetyFlag::AmbiguousIdentity)
+    );
 }
 
 #[test]
 fn t15_duplicate_bsd_and_registry_id_anomalies() {
     let mut snap = base_external_snapshot();
-    snap.disks.push(ext_usb_whole("disk9", 4000, Some("SYNTH-OTHER")));
+    snap.disks
+        .push(ext_usb_whole("disk9", 4000, Some("SYNTH-OTHER")));
     let mut tracker = MacOsSessionTracker::new();
     let out = discover_macos_topology(&InMemoryMacOsSource::new(snap), &mut tracker).unwrap();
-    assert!(out
-        .topology
-        .anomalies
-        .contains(&MacOsAnomaly::DuplicateRegistryId(4000)));
-    assert!(out.safety["disk4s1"]
-        .flags
-        .contains(&MacOsSafetyFlag::UnknownOrIncompleteTopology));
+    assert!(
+        out.topology
+            .anomalies
+            .contains(&MacOsAnomaly::DuplicateRegistryId(4000))
+    );
+    assert!(
+        out.safety["disk4s1"]
+            .flags
+            .contains(&MacOsSafetyFlag::UnknownOrIncompleteTopology)
+    );
 }
 
 #[test]
@@ -539,9 +576,11 @@ fn t16_cyclic_parent_bsd_terminates_safely() {
     };
     let mut tracker = MacOsSessionTracker::new();
     let out = discover_macos_topology(&InMemoryMacOsSource::new(snap), &mut tracker).unwrap();
-    assert!(out.safety["disk4s1"]
-        .flags
-        .contains(&MacOsSafetyFlag::CyclicTopology));
+    assert!(
+        out.safety["disk4s1"]
+            .flags
+            .contains(&MacOsSafetyFlag::CyclicTopology)
+    );
 }
 
 #[test]
@@ -563,9 +602,11 @@ fn t17_unresolved_apfs_container_flagged() {
     };
     let mut tracker = MacOsSessionTracker::new();
     let out = discover_macos_topology(&InMemoryMacOsSource::new(snap), &mut tracker).unwrap();
-    assert!(out.safety["disk9s1"]
-        .flags
-        .contains(&MacOsSafetyFlag::UnknownOrIncompleteTopology));
+    assert!(
+        out.safety["disk9s1"]
+            .flags
+            .contains(&MacOsSafetyFlag::UnknownOrIncompleteTopology)
+    );
 }
 
 #[test]
@@ -581,14 +622,17 @@ fn t18_conflicting_mount_point_flagged() {
     ));
     let mut tracker = MacOsSessionTracker::new();
     let out = discover_macos_topology(&InMemoryMacOsSource::new(snap), &mut tracker).unwrap();
-    assert!(out
-        .topology
-        .anomalies
-        .iter()
-        .any(|a| matches!(a, MacOsAnomaly::ConflictingMountPoint { .. })));
-    assert!(out.safety["disk4s1"]
-        .flags
-        .contains(&MacOsSafetyFlag::UnknownOrIncompleteTopology));
+    assert!(
+        out.topology
+            .anomalies
+            .iter()
+            .any(|a| matches!(a, MacOsAnomaly::ConflictingMountPoint { .. }))
+    );
+    assert!(
+        out.safety["disk4s1"]
+            .flags
+            .contains(&MacOsSafetyFlag::UnknownOrIncompleteTopology)
+    );
 }
 
 #[test]
@@ -602,7 +646,10 @@ fn t19_bsd_name_parser_validation() {
         })
     );
     for bad in ["/dev/disk0", "disk", "disk0s", "sda1", "disk0s1s2s3", ""] {
-        assert!(matches!(parse_bsd_name(bad), Err(ParseError::InvalidBsdName(_))));
+        assert!(matches!(
+            parse_bsd_name(bad),
+            Err(ParseError::InvalidBsdName(_))
+        ));
     }
 }
 
@@ -629,9 +676,11 @@ fn t21_zero_size_disk_flagged_incomplete() {
     snap.disks[1].size_bytes = 0;
     let mut tracker = MacOsSessionTracker::new();
     let out = discover_macos_topology(&InMemoryMacOsSource::new(snap), &mut tracker).unwrap();
-    assert!(out.safety["disk4s1"]
-        .flags
-        .contains(&MacOsSafetyFlag::UnknownOrIncompleteTopology));
+    assert!(
+        out.safety["disk4s1"]
+            .flags
+            .contains(&MacOsSafetyFlag::UnknownOrIncompleteTopology)
+    );
 }
 
 #[test]
@@ -672,9 +721,11 @@ fn t23_events_lost_blocks_s2_and_source_error_propagates() {
     let out = discover_macos_topology(&InMemoryMacOsSource::new(snap), &mut tracker).unwrap();
     assert!(out.rescan_required);
     assert!(!out.sessions["disk4"].valid);
-    assert!(out.safety["disk4s1"]
-        .flags
-        .contains(&MacOsSafetyFlag::RescanRequired));
+    assert!(
+        out.safety["disk4s1"]
+            .flags
+            .contains(&MacOsSafetyFlag::RescanRequired)
+    );
     assert!(!out.safety["disk4s1"].s2_eligible);
 
     struct FailingSource;
@@ -706,13 +757,19 @@ fn t24_external_usb_smart_unavailable_without_kext() {
 #[test]
 fn t25_protected_sibling_partition_on_external_drive() {
     let mut snap = base_external_snapshot();
-    snap.disks
-        .push(ext_usb_slice("disk4s2", "disk4", 4002, Some("/Volumes/Extra")));
+    snap.disks.push(ext_usb_slice(
+        "disk4s2",
+        "disk4",
+        4002,
+        Some("/Volumes/Extra"),
+    ));
     let mut tracker = MacOsSessionTracker::new();
     let out = discover_macos_topology(&InMemoryMacOsSource::new(snap), &mut tracker).unwrap();
-    assert!(out.safety["disk4s1"]
-        .flags
-        .contains(&MacOsSafetyFlag::ProtectedSiblingPartition));
+    assert!(
+        out.safety["disk4s1"]
+            .flags
+            .contains(&MacOsSafetyFlag::ProtectedSiblingPartition)
+    );
     assert!(!out.safety["disk4s1"].s2_eligible);
 }
 
@@ -748,9 +805,11 @@ fn t26_nvme_pci_internal_without_apfs_still_protected() {
     };
     let mut tracker = MacOsSessionTracker::new();
     let out = discover_macos_topology(&InMemoryMacOsSource::new(snap), &mut tracker).unwrap();
-    assert!(out.safety["disk0s1"]
-        .flags
-        .contains(&MacOsSafetyFlag::InternalBusProtected));
+    assert!(
+        out.safety["disk0s1"]
+            .flags
+            .contains(&MacOsSafetyFlag::InternalBusProtected)
+    );
 }
 
 #[test]
@@ -836,11 +895,12 @@ fn t28_duplicate_apfs_volume_uuid_marks_unknown() {
     });
     let mut tracker = MacOsSessionTracker::new();
     let out = discover_macos_topology(&InMemoryMacOsSource::new(snap), &mut tracker).unwrap();
-    assert!(out
-        .topology
-        .anomalies
-        .iter()
-        .any(|a| matches!(a, MacOsAnomaly::DuplicateVolumeUuid(_))));
+    assert!(
+        out.topology
+            .anomalies
+            .iter()
+            .any(|a| matches!(a, MacOsAnomaly::DuplicateVolumeUuid(_)))
+    );
 }
 
 #[test]
@@ -865,9 +925,11 @@ fn t29_unresolved_apfs_store_flagged() {
     };
     let mut tracker = MacOsSessionTracker::new();
     let out = discover_macos_topology(&InMemoryMacOsSource::new(snap), &mut tracker).unwrap();
-    assert!(out.safety["disk5s1"]
-        .flags
-        .contains(&MacOsSafetyFlag::UnknownOrIncompleteTopology));
+    assert!(
+        out.safety["disk5s1"]
+            .flags
+            .contains(&MacOsSafetyFlag::UnknownOrIncompleteTopology)
+    );
 }
 
 #[test]
@@ -919,9 +981,11 @@ fn t31_apfs_encrypted_without_filevault_flagged() {
     };
     let mut tracker = MacOsSessionTracker::new();
     let out = discover_macos_topology(&InMemoryMacOsSource::new(snap), &mut tracker).unwrap();
-    assert!(out.safety["disk5s1"]
-        .flags
-        .contains(&MacOsSafetyFlag::FileVaultOrEncryptedStorage));
+    assert!(
+        out.safety["disk5s1"]
+            .flags
+            .contains(&MacOsSafetyFlag::FileVaultOrEncryptedStorage)
+    );
 }
 
 #[test]
@@ -931,13 +995,16 @@ fn t32_duplicate_bsd_name_on_whole_disk_flagged() {
         .push(ext_usb_whole("disk4", 9999, Some("SYNTH-DUP-BSD")));
     let mut tracker = MacOsSessionTracker::new();
     let out = discover_macos_topology(&InMemoryMacOsSource::new(snap), &mut tracker).unwrap();
-    assert!(out
-        .topology
-        .anomalies
-        .contains(&MacOsAnomaly::DuplicateBsdName("disk4".to_string())));
-    assert!(out.safety["disk4s1"]
-        .flags
-        .contains(&MacOsSafetyFlag::UnknownOrIncompleteTopology));
+    assert!(
+        out.topology
+            .anomalies
+            .contains(&MacOsAnomaly::DuplicateBsdName("disk4".to_string()))
+    );
+    assert!(
+        out.safety["disk4s1"]
+            .flags
+            .contains(&MacOsSafetyFlag::UnknownOrIncompleteTopology)
+    );
 }
 
 #[test]
@@ -953,9 +1020,11 @@ fn t33_unresolved_parent_bsd_flagged() {
     };
     let mut tracker = MacOsSessionTracker::new();
     let out = discover_macos_topology(&InMemoryMacOsSource::new(snap), &mut tracker).unwrap();
-    assert!(out.safety["disk4s1"]
-        .flags
-        .contains(&MacOsSafetyFlag::UnknownOrIncompleteTopology));
+    assert!(
+        out.safety["disk4s1"]
+            .flags
+            .contains(&MacOsSafetyFlag::UnknownOrIncompleteTopology)
+    );
 }
 
 #[test]
@@ -989,9 +1058,11 @@ fn t34_read_only_apfs_volume_flagged() {
     };
     let mut tracker = MacOsSessionTracker::new();
     let out = discover_macos_topology(&InMemoryMacOsSource::new(snap), &mut tracker).unwrap();
-    assert!(out.safety["disk5s1"]
-        .flags
-        .contains(&MacOsSafetyFlag::ReadOnlyMediaOrVolume));
+    assert!(
+        out.safety["disk5s1"]
+            .flags
+            .contains(&MacOsSafetyFlag::ReadOnlyMediaOrVolume)
+    );
 }
 
 #[test]
@@ -1016,7 +1087,9 @@ fn t36_whitespace_serial_treated_as_missing_identity() {
     snap.disks[0].media_uuid = Some("   ".to_string());
     let mut tracker = MacOsSessionTracker::new();
     let out = discover_macos_topology(&InMemoryMacOsSource::new(snap), &mut tracker).unwrap();
-    assert!(out.safety["disk4s1"]
-        .flags
-        .contains(&MacOsSafetyFlag::AmbiguousIdentity));
+    assert!(
+        out.safety["disk4s1"]
+            .flags
+            .contains(&MacOsSafetyFlag::AmbiguousIdentity)
+    );
 }

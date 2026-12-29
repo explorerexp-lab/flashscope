@@ -5,14 +5,14 @@
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct ExitStatusFlags {
     pub raw_code: i32,
-    pub cli_parse_error: bool,        // bit 0 (0x01)
-    pub device_open_failed: bool,     // bit 1 (0x02)
-    pub smart_command_failed: bool,   // bit 2 (0x04)
-    pub disk_failing: bool,           // bit 3 (0x08)
-    pub prefail_below_threshold: bool,// bit 4 (0x10)
-    pub past_threshold_exceeded: bool,// bit 5 (0x20)
-    pub error_log_non_empty: bool,    // bit 6 (0x40)
-    pub self_test_errors: bool,       // bit 7 (0x80)
+    pub cli_parse_error: bool,         // bit 0 (0x01)
+    pub device_open_failed: bool,      // bit 1 (0x02)
+    pub smart_command_failed: bool,    // bit 2 (0x04)
+    pub disk_failing: bool,            // bit 3 (0x08)
+    pub prefail_below_threshold: bool, // bit 4 (0x10)
+    pub past_threshold_exceeded: bool, // bit 5 (0x20)
+    pub error_log_non_empty: bool,     // bit 6 (0x40)
+    pub self_test_errors: bool,        // bit 7 (0x80)
     pub unknown_high_bits: bool,
 }
 

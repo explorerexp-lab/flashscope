@@ -14,8 +14,14 @@ pub enum ManifestError {
     InvalidRelativePath(String),
     SymlinkRejected(String),
     InvalidDigestLength(String),
-    InvalidChunkOrder { file: String, expected: u64, got: u64 },
-    InvalidChunkCount { file: String },
+    InvalidChunkOrder {
+        file: String,
+        expected: u64,
+        got: u64,
+    },
+    InvalidChunkCount {
+        file: String,
+    },
     IntegerOverflow,
     ManifestDigestMismatch,
 }
@@ -49,9 +55,15 @@ fn encode_manifest_body(m: &RetentionManifest) -> Vec<u8> {
         m.version, m.run_id, m.method_id, m.algorithm, m.chunk_size_bytes, m.created_utc_epoch_secs
     );
     for f in &m.files {
-        out.push_str(&format!("F:{}:{}:", f.relative_name, f.expected_length_bytes));
+        out.push_str(&format!(
+            "F:{}:{}:",
+            f.relative_name, f.expected_length_bytes
+        ));
         for c in &f.chunks {
-            out.push_str(&format!("{}:{}:{};", c.ordinal, c.length_bytes, c.digest_hex));
+            out.push_str(&format!(
+                "{}:{}:{};",
+                c.ordinal, c.length_bytes, c.digest_hex
+            ));
         }
     }
     out.into_bytes()
@@ -79,7 +91,8 @@ pub fn build_manifest_from_buffers(
         return Err(ManifestError::MissingBaselineInfo("files"));
     }
 
-    let chunk_usize = usize::try_from(chunk_size_bytes).map_err(|_| ManifestError::IntegerOverflow)?;
+    let chunk_usize =
+        usize::try_from(chunk_size_bytes).map_err(|_| ManifestError::IntegerOverflow)?;
     let mut files = Vec::with_capacity(inputs.len());
 
     for &(name, data) in inputs {

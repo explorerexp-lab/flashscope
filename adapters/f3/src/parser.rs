@@ -101,9 +101,7 @@ fn parse_measure_line(line: &str) -> Result<F3ByteMeasure, F3ParseError> {
     };
     // Prefer exact sector count * 512 when sectors are explicitly reported by F3.
     let bytes = match sectors {
-        Some(s) => s
-            .checked_mul(512)
-            .ok_or(F3ParseError::ArithmeticOverflow)?,
+        Some(s) => s.checked_mul(512).ok_or(F3ParseError::ArithmeticOverflow)?,
         None => parse_f3_size_to_bytes(size_part)?,
     };
     Ok(F3ByteMeasure {
@@ -148,7 +146,10 @@ pub fn parse_f3write_output(
         } else if let Some(rest) = t.strip_prefix("Average writing speed:") {
             let speed_part = rest.trim().trim_end_matches("/s");
             average_speed_bytes_per_sec = Some(parse_f3_size_to_bytes(speed_part)?);
-        } else if t.contains("Write error") || t.contains("Input/output error") || t.contains("No space left") {
+        } else if t.contains("Write error")
+            || t.contains("Input/output error")
+            || t.contains("No space left")
+        {
             write_errors = write_errors.saturating_add(1);
         } else if t.contains("Interrupted") || t.contains("SIGINT") {
             interrupted = true;

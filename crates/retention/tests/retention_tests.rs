@@ -20,7 +20,9 @@ impl ChunkHasher for TestHasher {
         let mut s = [0u64; 4];
         for (i, &b) in data.iter().enumerate() {
             let lane = i % 4;
-            s[lane] = s[lane].wrapping_mul(1315423911).wrapping_add(u64::from(b) + 1);
+            s[lane] = s[lane]
+                .wrapping_mul(1315423911)
+                .wrapping_add(u64::from(b) + 1);
         }
         format!("{:016x}{:016x}{:016x}{:016x}", s[0], s[1], s[2], s[3])
     }
@@ -35,7 +37,15 @@ fn sample_payload() -> (Vec<u8>, Vec<u8>) {
 #[test]
 fn t01_build_and_verify_happy_path() {
     let (a, b) = sample_payload();
-    let m = build_manifest_from_buffers("run-1", "T01-1.0", 4, 1_000_000, &[("0001.bin", &a), ("0002.bin", &b)], &TestHasher).unwrap();
+    let m = build_manifest_from_buffers(
+        "run-1",
+        "T01-1.0",
+        4,
+        1_000_000,
+        &[("0001.bin", &a), ("0002.bin", &b)],
+        &TestHasher,
+    )
+    .unwrap();
     let mut obs = BTreeMap::new();
     obs.insert("0001.bin".to_string(), a);
     obs.insert("0002.bin".to_string(), b);
@@ -49,7 +59,15 @@ fn t01_build_and_verify_happy_path() {
 #[test]
 fn t02_corrupted_chunk_detected() {
     let (a, b) = sample_payload();
-    let m = build_manifest_from_buffers("run-1", "T01-1.0", 4, 100, &[("0001.bin", &a), ("0002.bin", &b)], &TestHasher).unwrap();
+    let m = build_manifest_from_buffers(
+        "run-1",
+        "T01-1.0",
+        4,
+        100,
+        &[("0001.bin", &a), ("0002.bin", &b)],
+        &TestHasher,
+    )
+    .unwrap();
     let mut obs = BTreeMap::new();
     let mut bad_a = a;
     bad_a[5] ^= 0xFF;
@@ -63,7 +81,15 @@ fn t02_corrupted_chunk_detected() {
 #[test]
 fn t03_missing_file_detected() {
     let (a, b) = sample_payload();
-    let m = build_manifest_from_buffers("run-1", "T01-1.0", 4, 100, &[("0001.bin", &a), ("0002.bin", &b)], &TestHasher).unwrap();
+    let m = build_manifest_from_buffers(
+        "run-1",
+        "T01-1.0",
+        4,
+        100,
+        &[("0001.bin", &a), ("0002.bin", &b)],
+        &TestHasher,
+    )
+    .unwrap();
     let mut obs = BTreeMap::new();
     obs.insert("0001.bin".to_string(), a);
     let summary = verify_buffers(&m, &obs, 200, 0, None, &TestHasher).unwrap();
@@ -75,7 +101,9 @@ fn t03_missing_file_detected() {
 #[test]
 fn t04_truncated_payload_detected() {
     let (a, _) = sample_payload();
-    let m = build_manifest_from_buffers("run-1", "T01-1.0", 4, 100, &[("0001.bin", &a)], &TestHasher).unwrap();
+    let m =
+        build_manifest_from_buffers("run-1", "T01-1.0", 4, 100, &[("0001.bin", &a)], &TestHasher)
+            .unwrap();
     let mut obs = BTreeMap::new();
     obs.insert("0001.bin".to_string(), a[..5].to_vec());
     let summary = verify_buffers(&m, &obs, 200, 0, None, &TestHasher).unwrap();
@@ -86,7 +114,9 @@ fn t04_truncated_payload_detected() {
 #[test]
 fn t05_unexpected_extra_file_detected() {
     let (a, _) = sample_payload();
-    let m = build_manifest_from_buffers("run-1", "T01-1.0", 4, 100, &[("0001.bin", &a)], &TestHasher).unwrap();
+    let m =
+        build_manifest_from_buffers("run-1", "T01-1.0", 4, 100, &[("0001.bin", &a)], &TestHasher)
+            .unwrap();
     let mut obs = BTreeMap::new();
     obs.insert("0001.bin".to_string(), a);
     obs.insert("extra.bin".to_string(), vec![1, 2, 3]);
@@ -98,7 +128,9 @@ fn t05_unexpected_extra_file_detected() {
 #[test]
 fn t06_unexpected_trailing_bytes_detected() {
     let (a, _) = sample_payload();
-    let m = build_manifest_from_buffers("run-1", "T01-1.0", 4, 100, &[("0001.bin", &a)], &TestHasher).unwrap();
+    let m =
+        build_manifest_from_buffers("run-1", "T01-1.0", 4, 100, &[("0001.bin", &a)], &TestHasher)
+            .unwrap();
     let mut obs = BTreeMap::new();
     let mut extended = a;
     extended.push(0x99);
@@ -109,7 +141,14 @@ fn t06_unexpected_trailing_bytes_detected() {
 
 #[test]
 fn t07_rejects_absolute_and_traversal_paths() {
-    for bad in ["/etc/passwd", "\\Windows\\win.ini", "../secret", "a/b", "C:file", ""] {
+    for bad in [
+        "/etc/passwd",
+        "\\Windows\\win.ini",
+        "../secret",
+        "a/b",
+        "C:file",
+        "",
+    ] {
         assert!(matches!(
             validate_relative_name(bad),
             Err(ManifestError::InvalidRelativePath(_))
@@ -120,18 +159,24 @@ fn t07_rejects_absolute_and_traversal_paths() {
 #[test]
 fn t08_rejects_unsupported_manifest_version() {
     let (a, _) = sample_payload();
-    let mut m = build_manifest_from_buffers("run-1", "T01-1.0", 4, 100, &[("0001.bin", &a)], &TestHasher).unwrap();
+    let mut m =
+        build_manifest_from_buffers("run-1", "T01-1.0", 4, 100, &[("0001.bin", &a)], &TestHasher)
+            .unwrap();
     m.version = CURRENT_MANIFEST_VERSION + 1;
     assert_eq!(
         validate_manifest(&m, &TestHasher),
-        Err(ManifestError::UnsupportedVersion(CURRENT_MANIFEST_VERSION + 1))
+        Err(ManifestError::UnsupportedVersion(
+            CURRENT_MANIFEST_VERSION + 1
+        ))
     );
 }
 
 #[test]
 fn t09_rejects_tampered_manifest_digest() {
     let (a, _) = sample_payload();
-    let mut m = build_manifest_from_buffers("run-1", "T01-1.0", 4, 100, &[("0001.bin", &a)], &TestHasher).unwrap();
+    let mut m =
+        build_manifest_from_buffers("run-1", "T01-1.0", 4, 100, &[("0001.bin", &a)], &TestHasher)
+            .unwrap();
     m.manifest_digest_hex = "0".repeat(64);
     assert_eq!(
         validate_manifest(&m, &TestHasher),
@@ -142,7 +187,9 @@ fn t09_rejects_tampered_manifest_digest() {
 #[test]
 fn t10_rejects_malformed_digest_length() {
     let (a, _) = sample_payload();
-    let mut m = build_manifest_from_buffers("run-1", "T01-1.0", 4, 100, &[("0001.bin", &a)], &TestHasher).unwrap();
+    let mut m =
+        build_manifest_from_buffers("run-1", "T01-1.0", 4, 100, &[("0001.bin", &a)], &TestHasher)
+            .unwrap();
     m.files[0].chunks[0].digest_hex = "abcd".to_string();
     assert!(matches!(
         validate_manifest(&m, &TestHasher),
@@ -153,7 +200,9 @@ fn t10_rejects_malformed_digest_length() {
 #[test]
 fn t11_rejects_invalid_chunk_order() {
     let (a, _) = sample_payload();
-    let mut m = build_manifest_from_buffers("run-1", "T01-1.0", 4, 100, &[("0001.bin", &a)], &TestHasher).unwrap();
+    let mut m =
+        build_manifest_from_buffers("run-1", "T01-1.0", 4, 100, &[("0001.bin", &a)], &TestHasher)
+            .unwrap();
     m.files[0].chunks[1].ordinal = 9;
     assert!(matches!(
         validate_manifest(&m, &TestHasher),
@@ -164,7 +213,9 @@ fn t11_rejects_invalid_chunk_order() {
 #[test]
 fn t12_rejects_invalid_chunk_count() {
     let (a, _) = sample_payload();
-    let mut m = build_manifest_from_buffers("run-1", "T01-1.0", 4, 100, &[("0001.bin", &a)], &TestHasher).unwrap();
+    let mut m =
+        build_manifest_from_buffers("run-1", "T01-1.0", 4, 100, &[("0001.bin", &a)], &TestHasher)
+            .unwrap();
     m.files[0].chunks.pop();
     assert!(matches!(
         validate_manifest(&m, &TestHasher),
@@ -175,7 +226,9 @@ fn t12_rejects_invalid_chunk_count() {
 #[test]
 fn t13_rejects_integer_overflow_in_chunk_lengths() {
     let (a, _) = sample_payload();
-    let mut m = build_manifest_from_buffers("run-1", "T01-1.0", 4, 100, &[("0001.bin", &a)], &TestHasher).unwrap();
+    let mut m =
+        build_manifest_from_buffers("run-1", "T01-1.0", 4, 100, &[("0001.bin", &a)], &TestHasher)
+            .unwrap();
     m.files[0].chunks[0].length_bytes = u64::MAX;
     assert_eq!(
         validate_manifest(&m, &TestHasher),
@@ -220,7 +273,15 @@ fn t16_clock_rollback_marks_interval_invalid() {
 #[test]
 fn t17_clock_rollback_yields_insufficient_baseline_even_if_bytes_match() {
     let (a, _) = sample_payload();
-    let m = build_manifest_from_buffers("run-1", "T01-1.0", 4, 1000, &[("0001.bin", &a)], &TestHasher).unwrap();
+    let m = build_manifest_from_buffers(
+        "run-1",
+        "T01-1.0",
+        4,
+        1000,
+        &[("0001.bin", &a)],
+        &TestHasher,
+    )
+    .unwrap();
     let mut obs = BTreeMap::new();
     obs.insert("0001.bin".to_string(), a);
     let summary = verify_buffers(&m, &obs, 900, 10, None, &TestHasher).unwrap();
@@ -230,7 +291,15 @@ fn t17_clock_rollback_yields_insufficient_baseline_even_if_bytes_match() {
 #[test]
 fn t18_redacted_manifest_export_omits_paths() {
     let (a, b) = sample_payload();
-    let m = build_manifest_from_buffers("run-1", "T01-1.0", 4, 100, &[("0001.bin", &a), ("0002.bin", &b)], &TestHasher).unwrap();
+    let m = build_manifest_from_buffers(
+        "run-1",
+        "T01-1.0",
+        4,
+        100,
+        &[("0001.bin", &a), ("0002.bin", &b)],
+        &TestHasher,
+    )
+    .unwrap();
     let total = validate_manifest(&m, &TestHasher).unwrap();
     let redacted = export_redacted_manifest(&m, total);
     assert_eq!(redacted.file_count, 2);
@@ -245,7 +314,15 @@ fn t19_private_temp_dir_verification_and_cleanup() {
     std::fs::create_dir_all(&dir).unwrap();
     let data = vec![b'Z'; 12];
     std::fs::write(dir.join("0001.bin"), &data).unwrap();
-    let m = build_manifest_from_buffers("run-19", "T01-1.0", 4, 100, &[("0001.bin", &data)], &TestHasher).unwrap();
+    let m = build_manifest_from_buffers(
+        "run-19",
+        "T01-1.0",
+        4,
+        100,
+        &[("0001.bin", &data)],
+        &TestHasher,
+    )
+    .unwrap();
     let obs = read_private_temp_dir(&dir).unwrap();
     let summary = verify_buffers(&m, &obs, 200, 0, None, &TestHasher).unwrap();
     assert_eq!(summary.outcome, RetentionOutcome::VerifiedInterval);
@@ -271,7 +348,9 @@ fn t20_symlink_in_temp_dir_rejected() {
 #[test]
 fn t21_non_hex_digest_rejected() {
     let (a, _) = sample_payload();
-    let mut m = build_manifest_from_buffers("run-1", "T01-1.0", 4, 100, &[("0001.bin", &a)], &TestHasher).unwrap();
+    let mut m =
+        build_manifest_from_buffers("run-1", "T01-1.0", 4, 100, &[("0001.bin", &a)], &TestHasher)
+            .unwrap();
     m.files[0].chunks[0].digest_hex = "z".repeat(64);
     assert!(matches!(
         validate_manifest(&m, &TestHasher),
@@ -281,15 +360,25 @@ fn t21_non_hex_digest_rejected() {
 
 #[test]
 fn t22_zero_length_file_manifest_validates() {
-    let m = build_manifest_from_buffers("run-empty", "T01-1.0", 4, 100, &[("empty.bin", &[])], &TestHasher).unwrap();
+    let m = build_manifest_from_buffers(
+        "run-empty",
+        "T01-1.0",
+        4,
+        100,
+        &[("empty.bin", &[])],
+        &TestHasher,
+    )
+    .unwrap();
     assert_eq!(validate_manifest(&m, &TestHasher), Ok(0));
 }
 
 #[test]
 fn t23_configurable_chunk_size_changes_chunk_count() {
     let data = vec![1u8; 16];
-    let m4 = build_manifest_from_buffers("r1", "T01", 4, 100, &[("f.bin", &data)], &TestHasher).unwrap();
-    let m8 = build_manifest_from_buffers("r2", "T01", 8, 100, &[("f.bin", &data)], &TestHasher).unwrap();
+    let m4 =
+        build_manifest_from_buffers("r1", "T01", 4, 100, &[("f.bin", &data)], &TestHasher).unwrap();
+    let m8 =
+        build_manifest_from_buffers("r2", "T01", 8, 100, &[("f.bin", &data)], &TestHasher).unwrap();
     assert_eq!(m4.files[0].chunks.len(), 4);
     assert_eq!(m8.files[0].chunks.len(), 2);
 }

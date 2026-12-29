@@ -51,9 +51,7 @@ pub fn observe_safety(
             *children_per_disk.entry(whole.clone()).or_default() += 1;
         }
         let is_os_mount = target.mount_point.as_deref().is_some_and(|mp| {
-            mp == "/"
-                || mp.starts_with("/System/Volumes/")
-                || mp == "/private/var/vm"
+            mp == "/" || mp.starts_with("/System/Volumes/") || mp == "/private/var/vm"
         });
         let has_os_role = target.apfs_roles.iter().any(|r| {
             matches!(

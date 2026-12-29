@@ -110,7 +110,9 @@ pub fn resolve_topology(snapshot: &ParsedMacOsSnapshot) -> MacOsTopology {
             anomalies.push(MacOsAnomaly::DuplicateBsdName(d.raw.bsd_name.clone()));
         }
         if d.raw.io_registry_entry_id != 0 && !reg_ids.insert(d.raw.io_registry_entry_id) {
-            anomalies.push(MacOsAnomaly::DuplicateRegistryId(d.raw.io_registry_entry_id));
+            anomalies.push(MacOsAnomaly::DuplicateRegistryId(
+                d.raw.io_registry_entry_id,
+            ));
         }
     }
 

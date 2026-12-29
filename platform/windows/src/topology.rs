@@ -10,13 +10,28 @@ use std::collections::{BTreeMap, BTreeSet};
 pub enum WindowsAnomaly {
     DuplicateDiskNumber(u32),
     DuplicateVolumeGuid(String),
-    DuplicateDriveLetter { letter: char, volumes: Vec<String> },
-    DuplicateSerial { serial: String, disks: Vec<u32> },
-    UnresolvedExtentDisk { volume_guid: String, disk_number: u32 },
-    UnresolvedStoragePool { disk_number: u32, pool_id: Option<String> },
+    DuplicateDriveLetter {
+        letter: char,
+        volumes: Vec<String>,
+    },
+    DuplicateSerial {
+        serial: String,
+        disks: Vec<u32>,
+    },
+    UnresolvedExtentDisk {
+        volume_guid: String,
+        disk_number: u32,
+    },
+    UnresolvedStoragePool {
+        disk_number: u32,
+        pool_id: Option<String>,
+    },
     UnresolvedSystemRoot(String),
     UnresolvedPagefile(String),
-    ConflictingMountAlias { mount_path: String, count: usize },
+    ConflictingMountAlias {
+        mount_path: String,
+        count: usize,
+    },
     ExtentExceedsDiskSize {
         volume_guid: String,
         disk_number: u32,
@@ -180,7 +195,8 @@ pub fn resolve_topology(snapshot: &ParsedWindowsSnapshot) -> WindowsTopology {
     }
 
     // Dynamically resolve Windows installation volume (never assume C:) and pagefile volumes.
-    let system_volume_guid = match_volume_for_path(&snapshot.windows_system_root, &snapshot.volumes);
+    let system_volume_guid =
+        match_volume_for_path(&snapshot.windows_system_root, &snapshot.volumes);
     if system_volume_guid.is_none() {
         anomalies.push(WindowsAnomaly::UnresolvedSystemRoot(
             snapshot.windows_system_root.clone(),
@@ -225,7 +241,10 @@ pub fn resolve_topology(snapshot: &ParsedWindowsSnapshot) -> WindowsTopology {
                 });
             }
 
-            if disk.bus == BusType::Virtual || disk.bus == BusType::FileBackedVirtual || disk.raw.is_virtual_disk {
+            if disk.bus == BusType::Virtual
+                || disk.bus == BusType::FileBackedVirtual
+                || disk.raw.is_virtual_disk
+            {
                 uses_virtual_disk = true;
             }
 
@@ -256,10 +275,13 @@ pub fn resolve_topology(snapshot: &ParsedWindowsSnapshot) -> WindowsTopology {
 
         let multiple_extents_on_single_disk = v.extents.len() > 1 && extent_disks.len() == 1;
         let spans_multiple_disks = backing_disks.len() > 1;
-        let has_conflicting_mount_alias = v
-            .mount_paths
-            .iter()
-            .any(|mp| mount_counts.get(&normalize_win_path(mp)).copied().unwrap_or(0) > 1);
+        let has_conflicting_mount_alias = v.mount_paths.iter().any(|mp| {
+            mount_counts
+                .get(&normalize_win_path(mp))
+                .copied()
+                .unwrap_or(0)
+                > 1
+        });
 
         volumes.insert(
             v.canonical_guid.clone(),

@@ -160,7 +160,10 @@ fn t14_f3write_fewer_files_than_expected_marks_incomplete() {
 
 #[test]
 fn t15_empty_output_rejected() {
-    assert_eq!(parse_f3write_output("   ", None, 0), Err(F3ParseError::EmptyOutput));
+    assert_eq!(
+        parse_f3write_output("   ", None, 0),
+        Err(F3ParseError::EmptyOutput)
+    );
     assert_eq!(
         parse_f3read_output("", None, &[], 0),
         Err(F3ParseError::EmptyOutput)
@@ -187,7 +190,10 @@ fn t17_unexpected_format_rejected() {
 fn t18_unit_conversions_checked() {
     assert_eq!(parse_f3_size_to_bytes("0.00 Byte"), Ok(0));
     assert_eq!(parse_f3_size_to_bytes("1.00 KB"), Ok(1024));
-    assert_eq!(parse_f3_size_to_bytes("2.50 MB"), Ok(2 * 1024 * 1024 + 512 * 1024));
+    assert_eq!(
+        parse_f3_size_to_bytes("2.50 MB"),
+        Ok(2 * 1024 * 1024 + 512 * 1024)
+    );
     assert_eq!(parse_f3_size_to_bytes("1.00 GB"), Ok(1024 * 1024 * 1024));
     assert_eq!(parse_f3_size_to_bytes("1.00 TB"), Ok(1024u64.pow(4)));
 }
@@ -210,47 +216,80 @@ fn t20_size_overflow_rejected() {
 
 #[test]
 fn t21_feasibility_flags_windows_lack_of_reviewed_build() {
-    let a = assess_f3_plan_feasibility("windows", 10 * 1024 * 1024 * 1024, 1024 * 1024 * 1024, 2 * 1024 * 1024 * 1024);
+    let a = assess_f3_plan_feasibility(
+        "windows",
+        10 * 1024 * 1024 * 1024,
+        1024 * 1024 * 1024,
+        2 * 1024 * 1024 * 1024,
+    );
     assert!(!a.operation_supported);
-    assert!(a
-        .unsupported_reasons
-        .contains(&"no_reviewed_upstream_windows_f3_build"));
+    assert!(
+        a.unsupported_reasons
+            .contains(&"no_reviewed_upstream_windows_f3_build")
+    );
 }
 
 #[test]
 fn t22_feasibility_flags_non_1gib_granularity() {
-    let a = assess_f3_plan_feasibility("linux", 10 * 1024 * 1024 * 1024, 256 * 1024 * 1024, 512 * 1024 * 1024);
+    let a = assess_f3_plan_feasibility(
+        "linux",
+        10 * 1024 * 1024 * 1024,
+        256 * 1024 * 1024,
+        512 * 1024 * 1024,
+    );
     assert!(!a.operation_supported);
-    assert!(a
-        .unsupported_reasons
-        .contains(&"f3_requires_1gib_file_granularity"));
+    assert!(
+        a.unsupported_reasons
+            .contains(&"f3_requires_1gib_file_granularity")
+    );
 }
 
 #[test]
 fn t23_feasibility_flags_insufficient_space_after_reserve() {
-    let a = assess_f3_plan_feasibility("linux", 2 * 1024 * 1024 * 1024, 256 * 1024 * 1024, 2 * 1024 * 1024 * 1024);
+    let a = assess_f3_plan_feasibility(
+        "linux",
+        2 * 1024 * 1024 * 1024,
+        256 * 1024 * 1024,
+        2 * 1024 * 1024 * 1024,
+    );
     assert!(!a.operation_supported);
-    assert!(a
-        .unsupported_reasons
-        .contains(&"insufficient_free_space_after_reserve"));
+    assert!(
+        a.unsupported_reasons
+            .contains(&"insufficient_free_space_after_reserve")
+    );
 }
 
 #[test]
 fn t24_feasibility_flags_path_binding_toctou() {
-    let a = assess_f3_plan_feasibility("linux", 10 * 1024 * 1024 * 1024, 256 * 1024 * 1024, 2 * 1024 * 1024 * 1024);
+    let a = assess_f3_plan_feasibility(
+        "linux",
+        10 * 1024 * 1024 * 1024,
+        256 * 1024 * 1024,
+        2 * 1024 * 1024 * 1024,
+    );
     assert!(!a.can_pin_directory_fd);
     assert!(a.requires_preallocated_private_subdir);
-    assert!(a
-        .unsupported_reasons
-        .contains(&"subprocess_path_binding_toctou_unmitigated"));
+    assert!(
+        a.unsupported_reasons
+            .contains(&"subprocess_path_binding_toctou_unmitigated")
+    );
 }
 
 #[test]
 fn t25_precedence_alias_beats_corruption_and_missing() {
     let out = F3READ_OK
-        .replace("Overwritten: 0.00 Byte (0 sectors)", "Overwritten: 1.00 MB (2048 sectors)")
-        .replace("Corrupted: 0.00 Byte (0 sectors)", "Corrupted: 4.00 KB (8 sectors)")
-        .replace("Data LOST: 0.00 Byte (0 sectors)", "Data LOST: 4.00 KB (8 sectors)");
+        .replace(
+            "Overwritten: 0.00 Byte (0 sectors)",
+            "Overwritten: 1.00 MB (2048 sectors)",
+        )
+        .replace(
+            "Corrupted: 0.00 Byte (0 sectors)",
+            "Corrupted: 4.00 KB (8 sectors)",
+        )
+        .replace(
+            "Data LOST: 0.00 Byte (0 sectors)",
+            "Data LOST: 4.00 KB (8 sectors)",
+        );
     let r = parse_f3read_output(&out, Some(2), &["1.h2w", "2.h2w"], 0).unwrap();
     assert_eq!(r.outcome, F3Outcome::CapacityMismatch);
 }

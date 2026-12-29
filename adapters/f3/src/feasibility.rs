@@ -23,7 +23,7 @@ pub fn assess_f3_plan_feasibility(
     if platform_os.eq_ignore_ascii_case("windows") {
         reasons.push("no_reviewed_upstream_windows_f3_build");
     }
-    if planned_bytes == 0 || planned_bytes % ONE_GIB != 0 {
+    if planned_bytes == 0 || !planned_bytes.is_multiple_of(ONE_GIB) {
         reasons.push("f3_requires_1gib_file_granularity");
     }
     if free_bytes.saturating_sub(reserve_bytes) < planned_bytes {
