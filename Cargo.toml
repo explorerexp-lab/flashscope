@@ -7,6 +7,7 @@ members = [
     "crates/core",
     "crates/fixtures",
     "crates/history",
+    "crates/retention",
     "crates/app",
     "platform/linux",
     "platform/macos",
