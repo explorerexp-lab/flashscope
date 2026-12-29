@@ -249,8 +249,7 @@ fn evaluate_medium(
         }
     }
 
-    let missing_all_ids =
-        medium.serial.is_none() && medium.wwn.is_none() && medium.eui64.is_none();
+    let missing_all_ids = medium.serial.is_none() && medium.wwn.is_none() && medium.eui64.is_none();
     if missing_all_ids || !medium.bridge_identity_trustworthy {
         push_reason(reasons, ReasonCode::UnverifiableBackingIdentity);
         push_reason(reasons, ReasonCode::MissingDeviceIdentifiers);

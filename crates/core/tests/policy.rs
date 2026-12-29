@@ -275,8 +275,7 @@ fn cancellation_after_corruption_and_ambiguous_cleanup() {
         mismatch_bytes: 16,
         findings: vec![Finding::DataMismatch],
     }
-    .evaluate()
-    .expect("valid summary");
+    .evaluate().expect("valid summary");
     assert_eq!(summary.verdict(), Verdict::Unsafe);
 
     let cleanup = evaluate_cleanup(&CleanupContext {
