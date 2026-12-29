@@ -7,6 +7,14 @@ name = "flashscope-adapter-f3"
 version = "0.1.0-dev"
 
 [[package]]
+name = "flashscope-adapter-fio"
+version = "0.1.0-dev"
+dependencies = [
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "flashscope-adapter-smartctl"
 version = "0.1.0-dev"
 dependencies = [

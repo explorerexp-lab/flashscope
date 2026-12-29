@@ -1,6 +1,7 @@
 [workspace]
 members = [
     "adapters/f3",
+    "adapters/fio",
     "adapters/smartctl",
     "apps/cli",
     "crates/core",
